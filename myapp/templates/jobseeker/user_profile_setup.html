@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Complete Your Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: sans-serif; }
+        .container { background: white; width: 100%; max-width: 500px; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        h1 { color: #333; margin-bottom: 10px; text-align: center; }
+        p { color: #666; margin-bottom: 30px; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #444; }
+        .form-input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 15px; }
+        .form-input:focus { border-color: #4f46e5; outline: none; }
+        .btn { width: 100%; padding: 14px; background: #4f46e5; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn:hover { background: #4338ca; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome, {{ user.first_name }}!</h1>
+        <p>Let's finish setting up your profile so recruiters can find you.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone" class="form-input" placeholder="+1 234 567 890" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Top Skills</label>
+                <input type="text" name="skills" class="form-input" placeholder="e.g. Python, Django, React (Comma separated)" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Portfolio / LinkedIn URL</label>
+                <input type="url" name="portfolio" class="form-input" placeholder="https://linkedin.com/in/yourname">
+            </div>
+
+            <button type="submit" class="btn">Complete Profile</button>
+        </form>
+    </div>
+</body>
+</html>

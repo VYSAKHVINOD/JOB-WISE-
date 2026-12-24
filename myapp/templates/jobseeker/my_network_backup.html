@@ -1,0 +1,595 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Network | Jobwise</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #181818;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #333333;
+            --primary-gradient: linear-gradient(90deg, #3b82f6, #06b6d4);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .search-container {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #252525;
+            color: white;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .search-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .user-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 250px;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-bg-glow {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: rgba(59, 130, 246, 0.2);
+            filter: blur(40px);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            border: 3px solid #3b82f6;
+            position: relative;
+            z-index: 1;
+            background: #252525;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+
+        .user-name:hover {
+            color: #3b82f6;
+        }
+
+        .user-qual {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            min-height: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-connect {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 6px 15px;
+            /* Smaller padding to fit perfectly */
+            font-size: 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            transition: 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .btn-connect:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+
+        .btn-accept {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            transition: 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .btn-accept:hover {
+            background: rgba(16, 185, 129, 0.2);
+            color: white;
+        }
+
+        .btn-pending {
+            background: rgba(255, 255, 255, 0.05);
+            color: #a0a0a0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .btn-message {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .btn-disconnect {
+            background: rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .btn-disconnect:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px dashed var(--border-color);
+        }
+
+        /* TABS CSS */
+        .network-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: #a0a0a0;
+            border: none;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .tab-content {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1
+                    style="margin: 0; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                    My Network</h1>
+                <p style="color: var(--text-muted); margin-top: 5px;">Connect with other jobseekers and grow your
+                    network.</p>
+            </div>
+            <a href="{% url 'user_dashboard' %}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to
+                Dashboard</a>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <form method="GET" class="search-container">
+            <input type="text" name="q" class="search-input" placeholder="Search by name or username..."
+                value="{{ search_query }}">
+            <button type="submit" class="search-btn"><i class="fas fa-search"></i> Search</button>
+        </form>
+
+        {% if search_query %}
+        <h2 class="section-title">Search Results for "{{ search_query }}"</h2>
+        <div class="user-grid">
+            {% for u in search_results %}
+            <div class="user-card">
+                <div class="card-bg-glow"></div>
+                {% if u.jobseeker.profile_image %}
+                <img src="{{ u.jobseeker.profile_image.url }}" class="user-avatar" alt="Avatar">
+                {% else %}
+                <div class="user-avatar">{{ u.first_name|default:u.username|slice:":1"|upper }}</div>
+                {% endif %}
+
+                <a href="{% url 'public_profile' u.id %}" class="user-name">{{ u.first_name|default:u.username }}</a>
+                <div class="user-qual">
+                    {{ u.jobseeker.institution|default:"No institution specified" }}<br>
+                    <span style="color:#6b7280; font-size:12px;">{{ u.jobseeker.country|default:"Location unknown"
+                        }}</span>
+                </div>
+
+                <a href="{% url 'public_profile' u.id %}" class="btn-connect">View Profile</a>
+            </div>
+            {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <i class="fas fa-search" style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;"></i>
+                <h3>No accounts found</h3>
+                <p>Try searching with different keywords.</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not search_query %}
+        <!-- TABS NAVIGATION -->
+        <div class="network-tabs">
+            <button class="tab-btn active" onclick="showTab('suggestions', this)">Suggestions</button>
+            <button class="tab-btn" onclick="showTab('following', this)">Following</button>
+            <button class="tab-btn" onclick="showTab('followers', this)">Followers</button>
+        </div>
+
+        <!-- SUGGESTIONS TAB -->
+        <div id="tab-suggestions" class="tab-content" style="display: block;">
+
+            <h2 class="section-title">Suggestions for you <span
+                    style="font-size: 14px; font-weight: normal; color: #a0a0a0;">Based on your profile</span></h2>
+            <div class="user-grid">
+                {% for u in suggestions %}
+                <div class="user-card">
+                    <div class="card-bg-glow"></div>
+                    {% if u.jobseeker.profile_image %}
+                    <img src="{{ u.jobseeker.profile_image.url }}" class="user-avatar" alt="Avatar">
+                    {% else %}
+                    <div class="user-avatar">{{ u.first_name|default:u.username|slice:":1"|upper }}</div>
+                    {% endif %}
+
+                    <a href="{% url 'public_profile' u.id %}" class="user-name">{{ u.first_name|default:u.username
+                        }}</a>
+                    <div class="user-qual">
+                        {{ u.jobseeker.career_option|default:"Open to work" }}<br>
+                        <span style="color:#6b7280; font-size:12px;">{{ u.jobseeker.country|default:"Location hidden"
+                            }}</span>
+                    </div>
+
+                    <a href="{% url 'connect_user' u.id %}" class="btn-connect"><i class="fas fa-user-plus"></i>
+                        Follow</a>
+                </div>
+                {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <p>No new suggestions at the moment. Update your profile to get better recommendations!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- FOLLOWING TAB -->
+        <div id="tab-following" class="tab-content" style="display: none;">
+
+            <h2 class="section-title">Following</h2>
+            <div class="user-grid">
+                {% for conn in following %}
+                {% with partner=conn.receiver %}
+                <div class="user-card">
+                    <div class="card-bg-glow"></div>
+                    {% if partner.jobseeker.profile_image %}
+                    <img src="{{ partner.jobseeker.profile_image.url }}" class="user-avatar" alt="Avatar">
+                    {% else %}
+                    <div class="user-avatar">{{ partner.first_name|default:partner.username|slice:":1"|upper }}</div>
+                    {% endif %}
+
+                    <a href="{% url 'public_profile' partner.id %}" class="user-name">{{
+                        partner.first_name|default:partner.username }}</a>
+                    <div class="user-qual">
+                        {{ partner.jobseeker.career_option|default:"Connected" }}
+                        {% if conn.status == 'pending' %}<br><span
+                            style="color:#f59e0b; font-size:12px;">Requested</span>{% endif %}
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: auto; width: 100%;">
+                        {% if conn.status == 'accepted' %}
+                        <a href="{% url 'chat_with' partner.id %}" class="btn-message"><i class="fas fa-envelope"></i>
+                            Message</a>
+                        <a href="{% url 'disconnect_user' partner.id %}" class="btn-disconnect">Unfollow</a>
+                        {% else %}
+                        <a href="{% url 'disconnect_user' partner.id %}" class="btn-disconnect"
+                            style="width: 100%;">Cancel Request</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endwith %}
+                {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <i class="fas fa-user-plus" style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;"></i>
+                    <h3>Not following anyone yet</h3>
+                    <p>Follow suggestions or search for specific accounts to build your network.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- FOLLOWERS TAB -->
+        <div id="tab-followers" class="tab-content" style="display: none;">
+
+            <!-- PENDING REQUESTS INBOX -->
+            {% if pending_received %}
+            <h2 class="section-title" style="color: #34d399; border-bottom-color: rgba(52, 211, 153, 0.3);">Follow
+                Requests</h2>
+            <div class="user-grid" style="margin-bottom: 30px;">
+                {% for req in pending_received %}
+                <div class="user-card" style="border-color: rgba(52, 211, 153, 0.3);">
+                    <div class="card-bg-glow" style="background: rgba(52, 211, 153, 0.1);"></div>
+                    {% if req.sender.jobseeker.profile_image %}
+                    <img src="{{ req.sender.jobseeker.profile_image.url }}" class="user-avatar"
+                        style="border-color: #34d399;" alt="Avatar">
+                    {% else %}
+                    <div class="user-avatar" style="border-color: #34d399;">
+                        {{ req.sender.first_name|default:req.sender.username|slice:":1"|upper }}
+                    </div>
+                    {% endif %}
+
+                    <a href="{% url 'public_profile' req.sender.id %}" class="user-name">{{
+                        req.sender.first_name|default:req.sender.username }}</a>
+                    <div class="user-qual">Wants to follow you</div>
+
+                    <a href="{% url 'accept_connection' req.id %}" class="btn-accept"><i class="fas fa-check"></i>
+                        Accept</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <h2 class="section-title">Followers</h2>
+            <div class="user-grid">
+                {% for conn in followers %}
+                {% with partner=conn.sender %}
+                <div class="user-card">
+                    <div class="card-bg-glow"></div>
+                    {% if partner.jobseeker.profile_image %}
+                    <img src="{{ partner.jobseeker.profile_image.url }}" class="user-avatar" alt="Avatar">
+                    {% else %}
+                    <div class="user-avatar">{{ partner.first_name|default:partner.username|slice:":1"|upper }}</div>
+                    {% endif %}
+
+                    <a href="{% url 'public_profile' partner.id %}" class="user-name">{{
+                        partner.first_name|default:partner.username }}</a>
+                    <div class="user-qual">{{ partner.jobseeker.career_option|default:"Connected" }}</div>
+
+                    <div style="display: flex; gap: 10px; margin-top: auto; width: 100%;">
+                        <a href="{% url 'chat_with' partner.id %}" class="btn-message"><i class="fas fa-envelope"></i>
+                            Message</a>
+                        <a href="{% url 'remove_follower' partner.id %}" class="btn-disconnect">Remove</a>
+                    </div>
+                </div>
+                {% endwith %}
+                {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <i class="fas fa-users" style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;"></i>
+                    <h3>No followers yet</h3>
+                    <p>Build your profile and interact with others to gain followers.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function showTab(tabId, btnElement) {
+            // Update active button
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if (btnElement) {
+                btnElement.classList.add('active');
+            } else {
+                // If called without btn element (e.g. on load), find the right button
+                const btn = document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+                if (btn) btn.classList.add('active');
+            }
+
+            // Hide all contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.style.display = 'none');
+
+            // Show target
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.style.display = 'block';
+            }
+
+            // Save state to localStorage to remember tab across reloads (like when unfollowing)
+            localStorage.setItem('networkActiveTab', tabId);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTab = localStorage.getItem('networkActiveTab');
+            if (savedTab) {
+                showTab(savedTab);
+            }
+        });
+    </script>
+</body>
+
+</html>

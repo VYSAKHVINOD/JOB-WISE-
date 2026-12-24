@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB WISE - Statistics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">J</div>
+                <div class="logo-text">JOB WISE</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Main</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="search_jobs.html" class="nav-link">
+                            <i class="fas fa-search"></i>
+                            <span>Search Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="my_jobs.html" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>My Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="saved_jobs.html" class="nav-link">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Saved Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="companies.html" class="nav-link">
+                            <i class="fas fa-building"></i>
+                            <span>Companies</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="statistics.html" class="nav-link active">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Statistics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="footer-info">
+                <div class="version">JOB WISE Dashboard 11.0.00</div>
+                <div class="copyright">JSSI 2023</div>
+                <div class="copyright">Designed by OpenAI</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Statistics</h1>
+                    <div class="page-subtitle">Track your job search performance and insights</div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar">JD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">John Doe</div>
+                        <div class="user-role">Senior Developer</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-primary">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-value">8.2%</div>
+                    <div class="stat-label">Response Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-success">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="stat-value">25%</div>
+                    <div class="stat-label">Interview Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-warning">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-value">14.3 days</div>
+                    <div class="stat-label">Avg Response Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-danger">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-value">14.3%</div>
+                    <div class="stat-label">Offer Rate</div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="dashboard-grid">
+                <!-- Application Timeline -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Application Timeline</h3>
+                        <select class="search-select" id="timeline-range" style="width: 120px;">
+                            <option value="3m">Last 3 Months</option>
+                            <option value="6m" selected>Last 6 Months</option>
+                            <option value="1y">Last Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Application Status Distribution -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Application Status</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="dashboard-grid">
+                <!-- Industry Distribution -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Industry Applications</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="industryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Success Rate by Source -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Success by Job Source</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Detailed Statistics</h3>
+                    <button class="btn btn-primary btn-sm" onclick="exportStatistics()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>This Month</th>
+                                <th>Last Month</th>
+                                <th>Change</th>
+                                <th>All Time</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Applications Sent</td>
+                                <td><strong>12</strong></td>
+                                <td>8</td>
+                                <td><span class="status status-applied">+50%</span></td>
+                                <td>56</td>
+                                <td><i class="fas fa-arrow-up" style="color: var(--success);"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Interviews Scheduled</td>
+                                <td><strong>4</strong></td>
+                                <td>3</td>
+                                <td><span class="status status-applied">+33%</span></td>
+                                <td>14</td>
+                                <td><i class="fas fa-arrow-up" style="color: var(--success);"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Offers Received</td>
+                                <td><strong>1</strong></td>
+                                <td>2</td>
+                                <td><span class="status status-rejected">-50%</span></td>
+                                <td>8</td>
+                                <td><i class="fas fa-arrow-down" style="color: var(--danger);"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Response Rate</td>
+                                <td><strong>33%</strong></td>
+                                <td>37.5%</td>
+                                <td><span class="status status-rejected">-4.5%</span></td>
+                                <td>25%</td>
+                                <td><i class="fas fa-minus" style="color: var(--warning);"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Time to Interview</td>
+                                <td><strong>5.2 days</strong></td>
+                                <td>6.8 days</td>
+                                <td><span class="status status-applied">-23.5%</span></td>
+                                <td>7.1 days</td>
+                                <td><i class="fas fa-arrow-up" style="color: var(--success);"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Interview to Offer</td>
+                                <td><strong>14 days</strong></td>
+                                <td>12 days</td>
+                                <td><span class="status status-rejected">+16.7%</span></td>
+                                <td>10.5 days</td>
+                                <td><i class="fas fa-arrow-down" style="color: var(--danger);"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Performance Insights -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Performance Insights</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="refreshInsights()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="insights-container">
+                    <div class="insight-card positive">
+                        <div class="insight-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Strong Application Growth</h4>
+                            <p>Your applications have increased by 50% this month compared to last month. Keep up the momentum!</p>
+                        </div>
+                    </div>
+                    <div class="insight-card warning">
+                        <div class="insight-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Offer Rate Declining</h4>
+                            <p>Your offer rate has decreased by 50% this month. Consider improving interview preparation.</p>
+                        </div>
+                    </div>
+                    <div class="insight-card positive">
+                        <div class="insight-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Faster Response Times</h4>
+                            <p>Companies are responding 23.5% faster this month. Your applications are getting noticed!</p>
+                        </div>
+                    </div>
+                    <div class="insight-card info">
+                        <div class="insight-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Best Performing Industries</h4>
+                            <p>Your highest response rates are in Technology (40%) and Finance (35%). Focus on these sectors.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Industry Comparison</h3>
+                    <select class="search-select" id="comparison-metric" style="width: 150px;">
+                        <option value="response">Response Rate</option>
+                        <option value="interview">Interview Rate</option>
+                        <option value="offer">Offer Rate</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Statistics specific JavaScript
+        function initTimelineChart() {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Applications',
+                            data: [8, 12, 10, 15, 18, 20],
+                            borderColor: '#4a6bff',
+                            backgroundColor: 'rgba(74, 107, 255, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Interviews',
+                            data: [2, 3, 2, 4, 5, 4],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Offers',
+                            data: [0, 1, 1, 2, 1, 3],
+                            borderColor: '#ffc107',
+                            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initStatusChart() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Applied', 'Under Review', 'Interview', 'Offer', 'Rejected'],
+                    datasets: [{
+                        data: [56, 22, 14, 8, 22],
+                        backgroundColor: [
+                            '#4a6bff',
+                            '#17a2b8',
+                            '#ffc107',
+                            '#28a745',
+                            '#dc3545'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initIndustryChart() {
+            const ctx = document.getElementById('industryChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Technology', 'Finance', 'Healthcare', 'Retail', 'Education', 'Other'],
+                    datasets: [{
+                        label: 'Applications',
+                        data: [32, 12, 8, 5, 3, 4],
+                        backgroundColor: [
+                            'rgba(74, 107, 255, 0.7)',
+                            'rgba(40, 167, 69, 0.7)',
+                            'rgba(23, 162, 184, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(108, 117, 125, 0.7)',
+                            'rgba(220, 53, 69, 0.7)'
+                        ],
+                        borderColor: [
+                            '#4a6bff',
+                            '#28a745',
+                            '#17a2b8',
+                            '#ffc107',
+                            '#6c757d',
+                            '#dc3545'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initSourceChart() {
+            const ctx = document.getElementById('sourceChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Company Website', 'LinkedIn', 'Job Boards', 'Referral', 'Recruiter', 'Networking'],
+                    datasets: [{
+                        label: 'Response Rate (%)',
+                        data: [40, 25, 15, 60, 35, 30],
+                        backgroundColor: 'rgba(74, 107, 255, 0.2)',
+                        borderColor: '#4a6bff',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#4a6bff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function initComparisonChart() {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Technology', 'Finance', 'Healthcare', 'Retail', 'Education'],
+                    datasets: [
+                        {
+                            label: 'Your Rate',
+                            data: [40, 35, 25, 20, 15],
+                            backgroundColor: 'rgba(74, 107, 255, 0.7)',
+                            borderColor: '#4a6bff',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Industry Avg',
+                            data: [30, 28, 22, 18, 12],
+                            backgroundColor: 'rgba(108, 117, 125, 0.7)',
+                            borderColor: '#6c757d',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportStatistics() {
+            showNotification('success', 'Export Started', 'Your statistics data is being exported to CSV format.');
+            // In real app, this would generate and download CSV
+            setTimeout(() => {
+                showNotification('success', 'Export Complete', 'statistics_export.csv has been downloaded.');
+            }, 1500);
+        }
+
+        function refreshInsights() {
+            showNotification('info', 'Refreshing', 'Generating new performance insights...');
+            setTimeout(() => {
+                showNotification('success', 'Insights Updated', 'Performance insights have been refreshed.');
+            }, 1000);
+        }
+
+        // Timeline range selector
+        document.getElementById('timeline-range').addEventListener('change', function() {
+            showNotification('info', 'Time Range Changed', `Showing data for ${this.options[this.selectedIndex].text}`);
+            // In real app, this would reload chart data
+        });
+
+        // Comparison metric selector
+        document.getElementById('comparison-metric').addEventListener('change', function() {
+            const metric = this.value;
+            const metricText = this.options[this.selectedIndex].text;
+            showNotification('info', 'Metric Changed', `Now comparing ${metricText.toLowerCase()}`);
+            // In real app, this would update comparison chart
+        });
+
+        // Initialize Statistics page
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimelineChart();
+            initStatusChart();
+            initIndustryChart();
+            initSourceChart();
+            initComparisonChart();
+            
+            // Add CSS for insights
+            const style = document.createElement('style');
+            style.textContent = `
+                .insights-container {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 20px;
+                }
+                .insight-card {
+                    padding: 20px;
+                    border-radius: var(--radius);
+                    display: flex;
+                    gap: 15px;
+                    align-items: flex-start;
+                }
+                .insight-card.positive {
+                    background-color: rgba(40, 167, 69, 0.1);
+                    border-left: 4px solid var(--success);
+                }
+                .insight-card.warning {
+                    background-color: rgba(255, 193, 7, 0.1);
+                    border-left: 4px solid var(--warning);
+                }
+                .insight-card.info {
+                    background-color: rgba(23, 162, 184, 0.1);
+                    border-left: 4px solid var(--info);
+                }
+                .insight-icon {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 18px;
+                }
+                .insight-card.positive .insight-icon {
+                    background-color: rgba(40, 167, 69, 0.2);
+                    color: var(--success);
+                }
+                .insight-card.warning .insight-icon {
+                    background-color: rgba(255, 193, 7, 0.2);
+                    color: var(--warning);
+                }
+                .insight-card.info .insight-icon {
+                    background-color: rgba(23, 162, 184, 0.2);
+                    color: var(--info);
+                }
+                .insight-content {
+                    flex: 1;
+                }
+                .insight-content h4 {
+                    margin-bottom: 8px;
+                    font-size: 16px;
+                }
+                .insight-content p {
+                    color: var(--secondary);
+                    font-size: 14px;
+                    line-height: 1.5;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

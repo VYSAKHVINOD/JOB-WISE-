@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB WISE - My Jobs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">J</div>
+                <div class="logo-text">JOB WISE</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Main</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="search_jobs.html" class="nav-link">
+                            <i class="fas fa-search"></i>
+                            <span>Search Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="my_jobs.html" class="nav-link active">
+                            <i class="fas fa-briefcase"></i>
+                            <span>My Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="saved_jobs.html" class="nav-link">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Saved Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="companies.html" class="nav-link">
+                            <i class="fas fa-building"></i>
+                            <span>Companies</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="statistics.html" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Statistics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="footer-info">
+                <div class="version">JOB WISE Dashboard 11.0.00</div>
+                <div class="copyright">JSSI 2023</div>
+                <div class="copyright">Designed by OpenAI</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>My Jobs</h1>
+                    <div class="page-subtitle">Track your job applications and manage your job search</div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar">JD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">John Doe</div>
+                        <div class="user-role">Senior Developer</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="stat-value">56</div>
+                    <div class="stat-label">Total Applied</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-success">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-value">14</div>
+                    <div class="stat-label">Interviews</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value">22</div>
+                    <div class="stat-label">Under Review</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-danger">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="filter-tabs" id="filter-tabs">
+                        <button class="filter-tab active" onclick="filterJobs('all')">All Applications</button>
+                        <button class="filter-tab" onclick="filterJobs('applied')">Applied</button>
+                        <button class="filter-tab" onclick="filterJobs('interview')">Interviews</button>
+                        <button class="filter-tab" onclick="filterJobs('review')">Under Review</button>
+                        <button class="filter-tab" onclick="filterJobs('offer')">Offers</button>
+                        <button class="filter-tab" onclick="filterJobs('rejected')">Rejected</button>
+                    </div>
+                    <select class="search-select" id="sort-applications" style="width: 150px;">
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="company">Company A-Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Your Applications</h3>
+                    <span id="application-count" class="badge">56 applications</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Company</th>
+                                <th>Date Applied</th>
+                                <th>Status</th>
+                                <th>Last Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applications-table">
+                            <!-- Loaded by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination">
+                    <a href="#" class="page-link"><i class="fas fa-chevron-left"></i></a>
+                    <a href="#" class="page-link active">1</a>
+                    <a href="#" class="page-link">2</a>
+                    <a href="#" class="page-link">3</a>
+                    <a href="#" class="page-link">4</a>
+                    <a href="#" class="page-link"><i class="fas fa-chevron-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Interview Schedule -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Upcoming Interviews</h3>
+                    <a href="#" class="btn btn-primary btn-sm">View Calendar</a>
+                </div>
+                <div class="jobs-list" id="interview-schedule">
+                    <!-- Loaded by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // My Jobs specific JavaScript
+        let currentFilter = 'all';
+        
+        function filterJobs(filter) {
+            currentFilter = filter;
+            
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderApplicationsTable();
+            showNotification('info', 'Filter Applied', `Showing ${filter === 'all' ? 'all' : filter} applications`);
+        }
+
+        function renderApplicationsTable() {
+            const container = document.getElementById('applications-table');
+            
+            // Filter jobs based on current filter
+            let filteredJobs = dashboardData.jobs;
+            if (currentFilter !== 'all') {
+                filteredJobs = dashboardData.jobs.filter(job => job.status === currentFilter);
+            }
+            
+            // Sort jobs by date applied (newest first)
+            filteredJobs.sort((a, b) => new Date(b.dateApplied) - new Date(a.dateApplied));
+            
+            container.innerHTML = filteredJobs.map(job => `
+                <tr>
+                    <td>
+                        <div class="job-title">${job.title}</div>
+                        <div class="job-company">${job.company}</div>
+                    </td>
+                    <td>${job.company}</td>
+                    <td>${formatDate(job.dateApplied)}</td>
+                    <td><span class="status ${getStatusClass(job.status)}">${getStatusText(job.status)}</span></td>
+                    <td>${getLastUpdateText(job)}</td>
+                    <td>
+                        <div class="job-actions">
+                            <a href="job_details.html?id=${job.id}" class="btn btn-primary btn-sm">View</a>
+                            ${job.status === 'interview' ? 
+                                `<button class="btn btn-success btn-sm" onclick="viewInterviewDetails(${job.id})">Details</button>` : ''
+                            }
+                            <button class="btn btn-secondary btn-sm" onclick="withdrawApplication(${job.id})">Withdraw</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update count
+            document.getElementById('application-count').textContent = 
+                `${filteredJobs.length} ${currentFilter === 'all' ? 'applications' : currentFilter + ' applications'}`;
+        }
+
+        function renderInterviewSchedule() {
+            const container = document.getElementById('interview-schedule');
+            const interviews = dashboardData.jobs.filter(job => job.status === 'interview' && job.interviewDate);
+            
+            if (interviews.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--secondary); padding: 20px;">No upcoming interviews scheduled</p>';
+                return;
+            }
+            
+            container.innerHTML = interviews.map(job => `
+                <div class="job-item">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">${job.title}</div>
+                            <div class="job-company">${job.company}</div>
+                        </div>
+                        <span class="job-type">Interview</span>
+                    </div>
+                    <div class="job-meta">
+                        <div class="job-meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>${formatDate(job.interviewDate)}</span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>2:00 PM EST</span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-video"></i>
+                            <span>Google Meet</span>
+                        </div>
+                    </div>
+                    <div class="job-footer">
+                        <div class="job-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="rescheduleInterview(${job.id})">
+                                <i class="fas fa-calendar-alt"></i> Reschedule
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="prepareForInterview(${job.id})">
+                                <i class="fas fa-lightbulb"></i> Prepare
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="joinInterview(${job.id})">
+                                <i class="fas fa-video"></i> Join
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getLastUpdateText(job) {
+            const daysAgo = Math.floor(Math.random() * 7) + 1;
+            return `${daysAgo} day${daysAgo > 1 ? 's' : ''} ago`;
+        }
+
+        function viewInterviewDetails(jobId) {
+            const job = dashboardData.jobs.find(j => j.id === jobId);
+            if (job) {
+                showNotification('info', 'Interview Details', 
+                    `Interview for ${job.title} at ${job.company} is scheduled for ${formatDate(job.interviewDate)} at 2:00 PM EST via Google Meet.`);
+            }
+        }
+
+        function withdrawApplication(jobId) {
+            const job = dashboardData.jobs.find(j => j.id === jobId);
+            if (job) {
+                if (confirm(`Are you sure you want to withdraw your application for ${job.title} at ${job.company}?`)) {
+                    showNotification('warning', 'Application Withdrawn', 
+                        `Your application for ${job.title} has been withdrawn.`);
+                    // In real app, update backend
+                }
+            }
+        }
+
+        function rescheduleInterview(jobId) {
+            showNotification('info', 'Reschedule Request', 
+                'A request to reschedule the interview has been sent to the recruiter.');
+        }
+
+        function prepareForInterview(jobId) {
+            const job = dashboardData.jobs.find(j => j.id === jobId);
+            if (job) {
+                showNotification('success', 'Interview Preparation', 
+                    `Here are tips for your interview with ${job.company}:\n1. Research the company\n2. Review the job description\n3. Prepare questions to ask\n4. Practice common interview questions`);
+            }
+        }
+
+        function joinInterview(jobId) {
+            const job = dashboardData.jobs.find(j => j.id === jobId);
+            if (job) {
+                showNotification('success', 'Joining Interview', 
+                    `Opening Google Meet for your interview with ${job.company}. Good luck!`);
+                // In real app, open meeting link
+            }
+        }
+
+        // Initialize My Jobs page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderApplicationsTable();
+            renderInterviewSchedule();
+            
+            // Add CSS for filter tabs
+            const style = document.createElement('style');
+            style.textContent = `
+                .filter-tabs {
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                }
+                .filter-tab {
+                    padding: 8px 16px;
+                    background: none;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius);
+                    color: var(--secondary);
+                    cursor: pointer;
+                    transition: all 0.3s;
+                }
+                .filter-tab:hover {
+                    border-color: var(--primary);
+                    color: var(--primary);
+                }
+                .filter-tab.active {
+                    background-color: var(--primary);
+                    color: white;
+                    border-color: var(--primary);
+                }
+                .badge {
+                    background-color: rgba(74, 107, 255, 0.1);
+                    color: var(--primary);
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    font-weight: 600;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

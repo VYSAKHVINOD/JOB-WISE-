@@ -1,0 +1,425 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ target.first_name|default:target.username }}'s Profile | Jobwise</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .header {
+            max-width: 1100px;
+            margin: 0 auto 30px;
+        }
+
+        .back-btn {
+            color: #a1a1aa;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #ffffff;
+        }
+
+        .main-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+        }
+
+        /* --- LEFT COLUMN: PROFILE HEADER & LINKS --- */
+        .profile-side {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 25px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+        }
+
+        .name {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .title {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 40px;
+            line-height: 1.5;
+            max-width: 250px;
+        }
+
+        .bio-text {
+            color: #d1d5db;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .social-stack {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .social-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            text-decoration: none;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .social-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .social-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .social-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #ffffff;
+        }
+
+        .social-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .social-platform {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .social-handle {
+            font-size: 13px;
+            color: #a1a1aa;
+        }
+
+        .social-arrow {
+            color: #a1a1aa;
+            font-size: 13px;
+        }
+
+        /* --- RIGHT COLUMN: INFO BLOCKS & DETAILS --- */
+        .details-side {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            transition: border-color 0.2s;
+        }
+
+        .detail-card:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .detail-title {
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .detail-text {
+            font-size: 15px;
+            color: #e4e4e7;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .detail-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-item-label {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #71717a;
+            text-transform: uppercase;
+        }
+
+        .detail-item-val {
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        /* --- ACTION PILLS --- */
+        .actions-tray {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .action-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 30px;
+            padding: 20px 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-pill:hover {
+            opacity: 0.9;
+        }
+
+        .action-pill-dark {
+            background: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .action-pill-dark:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Unfollow specifically */
+        .btn-unfollow {
+            background: #111;
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-unfollow:hover {
+            background: rgba(239, 68, 68, 0.05);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        @media (max-width: 900px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="{% url 'my_network' %}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Network</a>
+    </div>
+
+    <div class="main-wrapper">
+        
+        <!-- LEFT COLUMN -->
+        <div class="profile-side">
+            {% if profile.profile_image %}
+            <img src="{{ profile.profile_image.url }}" class="avatar" alt="Avatar">
+            {% else %}
+            <div class="avatar">{{ target.first_name|default:target.username|slice:":1"|upper }}</div>
+            {% endif %}
+
+            <div class="name">{{ target.first_name|default:target.username }}</div>
+            <div class="title">{{ profile.career_option|default:"Open to opportunities" }}</div>
+
+            {% if profile.about %}
+            <div class="bio-text">
+                {{ profile.about|truncatechars:100 }}
+            </div>
+            {% endif %}
+
+            <div class="social-stack">
+                {% if profile.linkedin %}
+                <a href="{{ profile.linkedin }}" target="_blank" class="social-card">
+                    <div class="social-left">
+                        <div class="social-icon"><i class="fab fa-linkedin-in"></i></div>
+                        <div class="social-texts">
+                            <div class="social-platform">LinkedIn</div>
+                            <div class="social-handle">{{ target.first_name }}</div>
+                        </div>
+                    </div>
+                    <div class="social-arrow"><i class="fas fa-arrow-up-right"></i></div>
+                </a>
+                {% endif %}
+
+                {% if profile.github %}
+                <a href="{{ profile.github }}" target="_blank" class="social-card">
+                    <div class="social-left">
+                        <div class="social-icon"><i class="fab fa-github"></i></div>
+                        <div class="social-texts">
+                            <div class="social-platform">GitHub</div>
+                            <div class="social-handle">{{ target.username }}</div>
+                        </div>
+                    </div>
+                    <div class="social-arrow"><i class="fas fa-arrow-up-right"></i></div>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="details-side">
+
+            {% if profile.about %}
+            <div class="detail-card">
+                <div class="detail-title">About</div>
+                <div class="detail-text">{{ profile.about }}</div>
+            </div>
+            {% endif %}
+
+            {% if profile.skills %}
+            <div class="detail-card">
+                <div class="detail-title">Skills & Expertise</div>
+                <div class="detail-text">{{ profile.skills }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Demographics & Metrics block -->
+            <div class="detail-card">
+                <div class="detail-grid">
+                    {% if profile.country %}
+                    <div class="detail-item">
+                        <div class="detail-title" style="margin: 0;">Location</div>
+                        <div class="detail-text" style="color:#ffffff;">{{ profile.country }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if profile.qualification %}
+                    <div class="detail-item">
+                        <div class="detail-title" style="margin: 0;">Highest Qualification</div>
+                        <div class="detail-text" style="color:#ffffff;">{{ profile.qualification }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if profile.institution %}
+                    <div class="detail-item">
+                        <div class="detail-title" style="margin: 0;">Institution / College</div>
+                        <div class="detail-text" style="color:#ffffff;">{{ profile.institution }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="actions-tray">
+                {% if user == target %}
+                <a href="{% url 'user_dashboard' %}?tab=profile" class="action-pill">
+                    Edit Profile <i class="fas fa-pen"></i>
+                </a>
+                {% else %}
+                    <!-- Message Button First -->
+                    {% if connection_status == 'connected' %}
+                    <a href="{% url 'chat_with' target.id %}" class="action-pill action-pill-dark">
+                        Message <i class="fas fa-arrow-right"></i>
+                    </a>
+                    
+                    <!-- Unfollow Toggle -->
+                    <a href="{% url 'disconnect_user' target.id %}" class="action-pill action-pill-dark">
+                        Unfollow <i class="fas fa-user-minus"></i>
+                    </a>
+                    
+                    {% elif connection_status == 'pending_sent' %}
+                    <span class="action-pill action-pill-dark" style="cursor: default; opacity: 0.5;">
+                        Request Sent
+                    </span>
+                    
+                    {% elif connection_status == 'pending_received' %}
+                    <a href="{% url 'accept_connection' connection_id %}" class="action-pill action-pill-dark">
+                        Accept Request <i class="fas fa-check"></i>
+                    </a>
+                    
+                    {% else %}
+                    <!-- Follow Toggle -->
+                    <a href="{% url 'connect_user' target.id %}" class="action-pill action-pill-dark">
+                        Follow <i class="fas fa-user-plus"></i>
+                    </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</body>
+
+</html>

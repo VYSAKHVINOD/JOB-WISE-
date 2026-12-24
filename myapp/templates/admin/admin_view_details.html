@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Details</title>
+    <style>
+        body { background: #f3f4f6; font-family: sans-serif; display: flex; justify-content: center; padding: 50px; }
+        .container { background: white; width: 600px; padding: 40px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; color: #333; }
+        .row { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .label { font-weight: bold; color: #555; display: block; margin-bottom: 5px; }
+        .value { color: #111; font-size: 16px; }
+        .btn-group { margin-top: 30px; display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; text-decoration: none; border-radius: 5px; color: white; font-weight: bold; }
+        .btn-back { background: #6b7280; }
+        .btn-approve { background: #10b981; }
+        .btn-reject { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>{{ type|title }} Details</h1>
+        <span style="background: #e0e7ff; color: #4f46e5; padding: 5px 10px; border-radius: 5px; font-weight: bold;">
+            {{ target_user.username }}
+        </span>
+    </div>
+    <hr>
+
+    <div class="row">
+        <span class="label">Email:</span>
+        <span class="value">{{ target_user.email }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Date Joined:</span>
+        <span class="value">{{ target_user.date_joined }}</span>
+    </div>
+
+    {% if type == 'company' %}
+    <div class="row">
+        <span class="label">Company Name:</span>
+        <span class="value">{{ profile.name }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Industry:</span>
+        <span class="value">{{ profile.industry }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Location:</span>
+        <span class="value">{{ profile.city }}, {{ profile.country }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Address:</span>
+        <span class="value">{{ profile.address }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Website:</span>
+        <a href="{{ profile.website }}" target="_blank" class="value">{{ profile.website }}</a>
+    </div>
+    <div class="row">
+        <span class="label">Description:</span>
+        <p class="value">{{ profile.description }}</p>
+    </div>
+
+    {% elif type == 'jobseeker' %}
+    <div class="row">
+        <span class="label">Full Name:</span>
+        <span class="value">{{ target_user.first_name }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Phone:</span>
+        <span class="value">{{ profile.phone }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Skills:</span>
+        <span class="value">{{ profile.skills }}</span>
+    </div>
+    <div class="row">
+        <span class="label">Portfolio:</span>
+        <a href="{{ profile.portfolio }}" target="_blank" class="value">{{ profile.portfolio }}</a>
+    </div>
+    {% endif %}
+
+    <div class="btn-group">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-back">Back</a>
+
+        {% if type == 'company' and profile.status == 'pending' %}
+            <a href="{% url 'verify_entity' target_user.id 'approve' %}" class="btn btn-approve">Approve Company</a>
+            <a href="{% url 'verify_entity' target_user.id 'reject' %}" class="btn btn-reject">Reject & Delete</a>
+        {% else %}
+            <a href="{% url 'verify_entity' target_user.id 'reject' %}" class="btn btn-reject">Remove User</a>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

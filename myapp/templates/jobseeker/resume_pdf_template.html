@@ -1,0 +1,348 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.full_name }} - Resume</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CSS FOR PERFECT PDF PRINTING --- */
+        @page {
+            size: A4;
+            margin: 0; /* We handle margins inside the containers for full-bleed backgrounds */
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            /* Dynamic Variables */
+            --theme-color: {{ resume.theme_color }};
+            /* Dark Mode Logic */
+            --bg-primary: {% if resume.is_dark_mode %}#1a1a1a{% else %}#ffffff{% endif %};
+            --text-primary: {% if resume.is_dark_mode %}#ffffff{% else %}#222222{% endif %};
+            --text-secondary: {% if resume.is_dark_mode %}#cccccc{% else %}#666666{% endif %};
+            --bg-secondary: {% if resume.is_dark_mode %}#2d2d2d{% else %}#f4f4f4{% endif %};
+
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* GENERAL UTILITIES */
+        a { color: var(--theme-color); text-decoration: none; }
+        .container { padding: 40px; }
+        .section-title {
+            font-size: 16px; font-weight: bold; text-transform: uppercase;
+            color: var(--theme-color);
+            border-bottom: 2px solid var(--theme-color);
+            margin: 25px 0 15px 0; padding-bottom: 5px;
+        }
+        .item { margin-bottom: 15px; page-break-inside: avoid; } /* Prevents splitting items across pages */
+        .item-head { display: flex; justify-content: space-between; align-items: baseline; }
+        .item-title { font-weight: bold; font-size: 15px; }
+        .item-sub { font-size: 13px; color: var(--text-secondary); font-style: italic; }
+        .item-desc { font-size: 13px; line-height: 1.5; margin-top: 5px; white-space: pre-line; }
+        .skill-badge {
+            display: inline-block; background: var(--bg-secondary);
+            padding: 4px 10px; border-radius: 4px; font-size: 12px;
+            margin: 0 5px 5px 0; font-weight: 600;
+        }
+        .profile-img {
+            width: 120px; height: 120px; border-radius: 50%;
+            object-fit: cover; border: 3px solid var(--theme-color);
+        }
+
+        /* ================= TEMPLATE SPECIFIC LAYOUTS ================= */
+
+        /* --- 1. SIMPLE TEMPLATE --- */
+        .layout-simple .header { text-align: center; margin-bottom: 30px; }
+        .layout-simple .header h1 { font-size: 36px; text-transform: uppercase; margin: 10px 0; color: var(--theme-color); }
+        .layout-simple .contact-info { font-size: 13px; color: var(--text-secondary); }
+
+        /* --- 2. PROFESSIONAL (SIDEBAR) --- */
+        .layout-professional { display: flex; height: 100vh; }
+        .layout-professional .sidebar {
+            width: 32%; background: var(--bg-secondary); color: var(--text-primary);
+            padding: 40px 25px; height: 100%; /* WeasyPrint handles height:100% well for sidebars */
+        }
+        .layout-professional .main-content { width: 68%; padding: 40px; }
+        .layout-professional .sidebar .profile-img { width: 150px; height: 150px; margin: 0 auto 20px auto; display: block; }
+        .layout-professional h1 { font-size: 28px; line-height: 1.2; margin-bottom: 20px; color: var(--theme-color); }
+        .layout-professional .sidebar .section-title { border-color: #ccc; color: var(--text-primary); margin-top: 30px; }
+        .layout-professional .contact-item { margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+        .layout-professional .contact-item i { color: var(--theme-color); width: 15px; }
+
+        /* --- 3. MODERN (HEADER BLOCK) --- */
+        .layout-modern .header-block {
+            background: var(--theme-color); color: white; padding: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .layout-modern .header-block h1 { margin: 0; font-size: 38px; }
+        .layout-modern .header-info { text-align: right; font-size: 13px; }
+        .layout-modern .header-info a { color: white; text-decoration: underline; }
+        .layout-modern .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; padding: 40px; }
+        .layout-modern .section-title { border: none; border-left: 5px solid var(--theme-color); padding-left: 15px; }
+
+        /* --- 4. CREATIVE (BANNER OVERLAP) --- */
+        .layout-creative .banner { height: 180px; background: var(--theme-color); position: relative; }
+        .layout-creative .header-content { padding: 0 40px; position: relative; top: -60px; display: flex; gap: 30px; }
+        .layout-creative .profile-img-container { flex-shrink: 0; }
+        .layout-creative .profile-img { width: 160px; height: 160px; border: 5px solid var(--bg-primary); }
+        .layout-creative .header-text { padding-top: 70px; }
+        .layout-creative h1 { margin: 0; font-size: 34px; }
+        .layout-creative .contact-row { display: flex; gap: 20px; font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+        .layout-creative .main-body { padding: 0 40px 40px 40px; margin-top: -40px; }
+
+        /* Download Button for View Page (Hidden in PDF) */
+        .download-btn-container { position: fixed; top: 20px; right: 20px; z-index: 999; }
+        .download-btn { display: inline-block; background: #10b981; color: white; padding: 12px 24px; border-radius: 30px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        @media print { .download-btn-container { display: none; } }
+    </style>
+</head>
+<body class="layout-{{ resume.template_style }}">
+
+    <div class="download-btn-container">
+        <a href="?download=true" class="download-btn"><i class="fas fa-file-pdf"></i> Download Final PDF</a>
+    </div>
+
+    {% if resume.template_style == 'simple' %}
+    <div class="container">
+        <div class="header">
+            {% if resume.profile_image %}<img src="{{ resume.profile_image.url }}" class="profile-img">{% endif %}
+            <h1>{{ resume.full_name }}</h1>
+            <div class="contact-info">
+                {{ resume.email }} | {{ resume.phone }} | {{ resume.location }}
+                {% if resume.linkedin_url %} | <a href="{{ resume.linkedin_url }}">LinkedIn</a>{% endif %}
+                {% if resume.github_url %} | <a href="{{ resume.github_url }}">GitHub</a>{% endif %}
+            </div>
+        </div>
+
+        {% if resume.summary %}<div class="section-title">Summary</div><p class="item-desc">{{ resume.summary }}</p>{% endif %}
+
+        {% if experiences %}
+        <div class="section-title">Experience</div>
+        {% for exp in experiences %}
+        <div class="item">
+            <div class="item-head"><div class="item-title">{{ exp.role }}</div><div class="item-sub">{{ exp.start_date|date:"M Y" }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</div></div>
+            <div class="item-sub">{{ exp.company }}</div>
+            <div class="item-desc">{{ exp.description }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if projects %}
+        <div class="section-title">Projects</div>
+        {% for proj in projects %}
+        <div class="item">
+            <div class="item-head">
+                <div class="item-title">{{ proj.title }} {% if proj.link %}<a href="{{ proj.link }}" style="font-size:12px;"><i class="fas fa-external-link-alt"></i> View Project</a>{% endif %}</div>
+            </div>
+            <div class="item-sub">Tech: {{ proj.technologies }}</div>
+            <div class="item-desc">{{ proj.description }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+         <div style="display: flex; gap: 30px;">
+            <div style="flex: 1;">
+                {% if educations %}
+                <div class="section-title">Education</div>
+                {% for edu in educations %}
+                <div class="item">
+                    <div class="item-title">{{ edu.degree }}</div>
+                    <div class="item-sub">{{ edu.institution }} | {{ edu.passing_year }}</div>
+                    {% if edu.percentage_cgpa %}<div class="item-desc">Score: {{ edu.percentage_cgpa }}</div>{% endif %}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            <div style="flex: 1;">
+                 {% if skills %}
+                <div class="section-title">Skills</div>
+                <div>{% for skill in skills %}<span class="skill-badge">{{ skill.name }}</span>{% endfor %}</div>
+                {% endif %}
+            </div>
+         </div>
+    </div>
+
+    {% elif resume.template_style == 'professional' %}
+    <div class="sidebar">
+        {% if resume.profile_image %}<img src="{{ resume.profile_image.url }}" class="profile-img">{% endif %}
+        <h1>{{ resume.full_name }}</h1>
+        <p style="color:var(--theme-color); font-weight:bold;">{{ resume.title }}</p>
+
+        <div class="section-title" style="margin-top:0;">Contact</div>
+        <div class="contact-item"><i class="fas fa-envelope"></i> {{ resume.email }}</div>
+        <div class="contact-item"><i class="fas fa-phone"></i> {{ resume.phone }}</div>
+        <div class="contact-item"><i class="fas fa-map-marker-alt"></i> {{ resume.location }}</div>
+        {% if resume.linkedin_url %}<div class="contact-item"><i class="fab fa-linkedin"></i> <a href="{{ resume.linkedin_url }}">LinkedIn Profile</a></div>{% endif %}
+        {% if resume.github_url %}<div class="contact-item"><i class="fab fa-github"></i> <a href="{{ resume.github_url }}">GitHub Profile</a></div>{% endif %}
+
+        {% if skills %}
+        <div class="section-title">Skills</div>
+        <div>{% for skill in skills %}<div style="margin-bottom:5px;">• {{ skill.name }}</div>{% endfor %}</div>
+        {% endif %}
+    </div>
+    <div class="main-content">
+        {% if resume.summary %}<div class="section-title" style="margin-top:0;">Profile</div><p class="item-desc">{{ resume.summary }}</p>{% endif %}
+
+        {% if experiences %}
+        <div class="section-title">Experience</div>
+        {% for exp in experiences %}
+        <div class="item">
+            <div class="item-head"><div class="item-title">{{ exp.role }}</div><div class="item-sub">{{ exp.start_date|date:"M Y" }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</div></div>
+            <div class="item-sub" style="color:var(--theme-color); font-weight:600;">{{ exp.company }}</div>
+            <div class="item-desc">{{ exp.description }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if projects %}
+        <div class="section-title">Projects</div>
+        {% for proj in projects %}
+        <div class="item">
+             <div class="item-title">{{ proj.title }} {% if proj.link %}<a href="{{ proj.link }}" style="font-size:12px;"><i class="fas fa-external-link-alt"></i></a>{% endif %}</div>
+            <div class="item-sub">{{ proj.technologies }}</div>
+            <div class="item-desc">{{ proj.description }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if educations %}
+        <div class="section-title">Education</div>
+        {% for edu in educations %}
+        <div class="item">
+            <div class="item-head"><div class="item-title">{{ edu.degree }}</div><div class="item-sub">{{ edu.passing_year }}</div></div>
+            <div class="item-sub">{{ edu.institution }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    {% elif resume.template_style == 'modern' %}
+    <div class="header-block">
+        <div style="display:flex; align-items:center; gap:20px;">
+             {% if resume.profile_image %}<img src="{{ resume.profile_image.url }}" class="profile-img" style="border:3px solid white;">{% endif %}
+            <div>
+                <h1>{{ resume.full_name }}</h1>
+                <p style="margin:5px 0 0 0; opacity:0.9;">{{ resume.title }}</p>
+            </div>
+        </div>
+        <div class="header-info">
+            <div>{{ resume.email }}</div>
+            <div>{{ resume.phone }}</div>
+            {% if resume.linkedin_url %}<div><a href="{{ resume.linkedin_url }}">LinkedIn</a></div>{% endif %}
+        </div>
+    </div>
+    <div class="content-grid">
+        <div class="main-col">
+             {% if resume.summary %}<div class="section-title">Summary</div><p class="item-desc">{{ resume.summary }}</p>{% endif %}
+
+             {% if experiences %}
+            <div class="section-title">Experience</div>
+            {% for exp in experiences %}
+            <div class="item">
+                <div class="item-title" style="font-size:16px;">{{ exp.role }} <span style="color:var(--theme-color);">@ {{ exp.company }}</span></div>
+                <div class="item-sub">{{ exp.start_date|date:"M Y" }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+                <div class="item-desc">{{ exp.description }}</div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if projects %}
+            <div class="section-title">Key Projects</div>
+            {% for proj in projects %}
+            <div class="item">
+                <div class="item-title">{{ proj.title }} {% if proj.link %}<a href="{{ proj.link }}"><i class="fas fa-link"></i></a>{% endif %}</div>
+                <div class="item-desc">{{ proj.description }}</div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        <div class="side-col">
+             <div class="section-title">Details</div>
+             <div class="item-desc">{{ resume.location }}</div>
+             {% if resume.github_url %}<div class="item-desc"><a href="{{ resume.github_url }}">GitHub Profile</a></div>{% endif %}
+
+             {% if skills %}
+            <div class="section-title" style="margin-top:30px;">Skills</div>
+            <div>{% for skill in skills %}<span class="skill-badge">{{ skill.name }}</span>{% endfor %}</div>
+            {% endif %}
+
+            {% if educations %}
+            <div class="section-title" style="margin-top:30px;">Education</div>
+            {% for edu in educations %}
+            <div class="item">
+                <div class="item-title">{{ edu.degree }}</div>
+                <div class="item-sub">{{ edu.institution }}</div>
+                <div class="item-sub">{{ edu.passing_year }}</div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% elif resume.template_style == 'creative' %}
+    <div class="banner"></div>
+    <div class="header-content">
+        <div class="profile-img-container">
+            {% if resume.profile_image %}<img src="{{ resume.profile_image.url }}" class="profile-img">{% endif %}
+        </div>
+        <div class="header-text">
+            <h1>{{ resume.full_name }}</h1>
+            <p style="color:var(--theme-color); font-weight:bold; margin:5px 0;">{{ resume.title }}</p>
+            <div class="contact-row">
+                <div><i class="fas fa-envelope"></i> {{ resume.email }}</div>
+                <div><i class="fas fa-phone"></i> {{ resume.phone }}</div>
+                {% if resume.linkedin_url %}<div><a href="{{ resume.linkedin_url }}"><i class="fab fa-linkedin"></i> LinkedIn</a></div>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="main-body">
+         {% if resume.summary %}<p class="item-desc" style="font-size:15px; margin-bottom:30px;">{{ resume.summary }}</p>{% endif %}
+
+         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px;">
+            <div>
+                {% if experiences %}
+                <div class="section-title">Work History</div>
+                {% for exp in experiences %}
+                <div class="item" style="border-left:3px solid var(--bg-secondary); padding-left:15px;">
+                    <div class="item-head"><div class="item-title">{{ exp.role }}</div><div class="item-sub">{{ exp.start_date|date:"Y" }} - {% if exp.is_current %}Now{% else %}{{ exp.end_date|date:"Y" }}{% endif %}</div></div>
+                    <div class="item-sub" style="color:var(--theme-color);">{{ exp.company }}</div>
+                    <div class="item-desc">{{ exp.description }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% if projects %}
+                <div class="section-title">Projects</div>
+                 {% for proj in projects %}
+                <div class="item">
+                    <div class="item-title">{{ proj.title }} {% if proj.link %}<a href="{{ proj.link }}" style="font-size:12px;">(Link)</a>{% endif %}</div>
+                    <div class="item-desc">{{ proj.description }}</div>
+                     <div class="item-sub" style="margin-top:5px;">Tags: {{ proj.technologies }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            <div>
+                 {% if skills %}
+                <div class="section-title">Expertise</div>
+                <div>{% for skill in skills %}<span class="skill-badge" style="background:var(--theme-color); color:white;">{{ skill.name }}</span>{% endfor %}</div>
+                {% endif %}
+
+                 {% if educations %}
+                <div class="section-title" style="margin-top:30px;">Education</div>
+                {% for edu in educations %}
+                <div class="item">
+                    <div class="item-title">{{ edu.degree }}</div>
+                    <div class="item-sub">{{ edu.institution }} ({{ edu.passing_year }})</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+         </div>
+    </div>
+    {% endif %}
+
+</body>
+</html>

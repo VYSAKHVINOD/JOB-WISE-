@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f3f4f6; font-family: 'Segoe UI', sans-serif; padding: 40px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f3f4f6; padding-bottom: 15px; }
+        h1 { font-size: 24px; color: #1f2937; }
+        .back-link { text-decoration: none; color: #4f46e5; font-weight: bold; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; background: #f9fafb; color: #6b7280; font-weight: 600; font-size: 14px; }
+        td { padding: 15px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; vertical-align: top; }
+        tr:last-child td { border-bottom: none; }
+        .empty-msg { text-align: center; padding: 40px; color: #9ca3af; }
+        .date { color: #9ca3af; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+            <a href="{% url 'admin_feedback_home' %}" class="back-link">← Back</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 20%;">User</th>
+                    <th style="width: 20%;">Contact</th>
+                    <th style="width: 60%;">Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feedback in feedbacks %}
+                <tr>
+                    <td>
+                        <strong>{{ feedback.name }}</strong><br>
+                        <span class="date">{{ feedback.submitted_at|date:"M d, Y" }}</span>
+                    </td>
+                    <td>
+                        {{ feedback.email }}<br>
+                        {{ feedback.phone }}
+                    </td>
+                    <td>
+                        {{ feedback.reason }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-msg">No feedback found in this category.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

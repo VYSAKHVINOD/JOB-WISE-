@@ -1,0 +1,1171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- DARK THEME VARIABLES --- */
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #181818;
+            --bg-sidebar: #0f0f0f;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #333333;
+            --admin-gradient: linear-gradient(90deg, #ef4444, #f97316, #fbbf24, #2563eb);
+            --slide-gradient: linear-gradient(45deg, #181818 30%, #ef4444 50%, #fbbf24 70%, #2563eb 100%);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            height: 100vh;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: #ef4444;
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            background-image: linear-gradient(45deg, transparent 50%, rgba(239, 68, 68, 0.2) 60%, rgba(37, 99, 235, 0.3) 100%);
+            background-size: 250% 250%;
+            background-position: 0% 100%;
+        }
+
+        .menu-item:hover {
+            background-position: 100% 0%;
+            color: white;
+            padding-left: 20px;
+        }
+
+        .menu-item.active {
+            background: var(--admin-gradient);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+            background-position: 0 0;
+        }
+
+        .logout {
+            margin-top: auto;
+            color: #ef4444 !important;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            color: var(--text-muted);
+        }
+
+        /* PROFILE DROPDOWN */
+        .user-profile-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+        }
+
+        .user-profile:hover {
+            border-color: #ef4444;
+            background: #222;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 160px;
+            overflow: hidden;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* CARDS */
+        .stat-card,
+        .feedback-card {
+            background-color: var(--bg-card);
+            background-image: var(--slide-gradient);
+            background-size: 300% 300%;
+            background-position: 0% 100%;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: background-position 0.6s ease-out, transform 0.3s ease, border-color 0.3s;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 150px;
+            cursor: pointer;
+        }
+
+        .stat-card:hover,
+        .feedback-card:hover {
+            background-position: 100% 0%;
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .stat-card:hover *,
+        .feedback-card:hover * {
+            color: white !important;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-num {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* GRAPH CAROUSEL STYLES */
+        .graph-carousel-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .graph-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            animation: fadeEffect 1s;
+        }
+
+        .graph-slide.active {
+            display: block;
+        }
+
+        @keyframes fadeEffect {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* TABLE */
+        .table-container {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #ddd;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            color: #a0a0a0;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #252525;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .role-seeker {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .role-company {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .role-active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #10b981;
+        }
+
+        .role-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #ef4444;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 5px;
+            transition: 0.2s;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: white;
+            color: black;
+        }
+
+        .btn-accept {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .btn-accept:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-reject {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .btn-reject:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 20px;
+            width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            color: white;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .modal-header-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .modal-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ef4444;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .detail-group {
+            margin-bottom: 15px;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .detail-val {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .divider {
+            border-bottom: 1px solid #333;
+            margin: 20px 0;
+        }
+
+        .file-link {
+            color: #f59e0b;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+    </style>
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            var historyTraversal = event.persisted ||
+                (typeof window.performance != "undefined" &&
+                    window.performance.navigation.type === 2);
+            if (historyTraversal) {
+                window.location.reload();
+            }
+        });
+    </script>
+
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo"><i class="fas fa-shield-alt"></i> JOB WISE</div>
+            <div class="logo-quote">Admin Panel</div>
+        </div>
+        <div class="menu-item active" onclick="showSection('overview', this)"><i class="fas fa-th-large"></i> Dashboard
+        </div>
+        <div class="menu-item" onclick="showSection('postnews', this)"><i class="fas fa-bullhorn"></i> Post News</div>
+        <div class="menu-item" onclick="showSection('users', this)"><i class="fas fa-users"></i> Users</div>
+        <div class="menu-item" onclick="showSection('companies', this)"><i class="fas fa-building"></i> Companies</div>
+        <div class="menu-item" onclick="showSection('jobs', this)"><i class="fas fa-briefcase"></i> Jobs</div>
+        <div class="menu-item" onclick="showSection('feedbacks', this)"><i class="fas fa-comment-alt"></i> Feedbacks
+        </div>
+        <a href="{% url 'logout' %}" class="menu-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="welcome">
+                <h1>Admin Dashboard</h1>
+                <p>Overview of system performance</p>
+            </div>
+            <div class="user-profile-container" onclick="toggleDropdown()">
+                <div class="user-profile">
+                    <div
+                        style="width:35px; height:35px; border-radius:50%; background: linear-gradient(135deg, #ef4444, #2563eb); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">
+                        A</div>
+                    <span style="font-weight:600; margin-left:10px; color:white;">Administrator</span>
+                    <i class="fas fa-chevron-down" style="font-size: 12px; margin-left: 10px; color:#aaa;"></i>
+                </div>
+                <div id="profileDropdown" class="dropdown-menu">
+                    <a href="{% url 'logout' %}" class="dropdown-item" style="color: #ef4444;">Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="overview" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-num">{{ total_seekers }}</div>
+                    <div class="stat-label">Total Job Seekers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">{{ total_companies }}</div>
+                    <div class="stat-label">Registered Companies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">{{ total_jobs }}</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">{{ total_feedbacks }}</div>
+                    <div class="stat-label">Feedbacks Received</div>
+                </div>
+            </div>
+
+            <div class="graph-carousel-container">
+                <div class="graph-slide active">
+                    <h3 style="color: #3b82f6; font-size: 18px; margin-bottom: 15px; text-align: center;">Live Job
+                        Postings (Total: {{ total_jobs }})</h3>
+                    <div style="height: 280px;"><canvas id="jobsChart"></canvas></div>
+                </div>
+
+                <div class="graph-slide">
+                    <h3 style="color: #f59e0b; font-size: 18px; margin-bottom: 15px; text-align: center;">Registered
+                        Companies (Total: {{ total_companies }})</h3>
+                    <div style="height: 280px;"><canvas id="companyChart"></canvas></div>
+                </div>
+
+                <div class="graph-slide">
+                    <h3 style="color: #10b981; font-size: 18px; margin-bottom: 15px; text-align: center;">Active Job
+                        Seekers (Total: {{ total_seekers }})</h3>
+                    <div style="height: 280px;"><canvas id="userChart"></canvas></div>
+                </div>
+
+                <div class="graph-slide">
+                    <h3 style="color: #ef4444; font-size: 18px; margin-bottom: 15px; text-align: center;">Account Status
+                        (Active vs Restricted)</h3>
+                    <div style="height: 280px; display: flex; justify-content: center;"><canvas
+                            id="statusChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="section-header">Recent Registrations</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{% if user.jobseeker %}Job Seeker{% elif user.company %}Company{% else %}Admin{% endif %}</td>
+                            <td>
+                                {% if not user.is_active %}<span class="role-rejected">Restricted</span>
+                                {% else %}<span class="role-active">Active</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}<tr>
+                            <td colspan="4" style="text-align:center;">No recent registrations.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="postnews" class="section">
+            <div class="header">
+                <div class="welcome">
+                    <h1>Post Platform News</h1>
+                    <p>Update the Social Hub with JobWise news</p>
+                </div>
+            </div>
+
+            <div class="table-container" style="max-width: 800px; margin-bottom: 40px;">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="post_news">
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display:block; color:var(--text-muted); margin-bottom: 8px; font-size: 14px;">News
+                            Title</label>
+                        <input type="text" name="title" required placeholder="e.g., Site Maintenance or New Features"
+                            style="width:100%; padding:12px; background:#252525; border:1px solid #333; color:white; border-radius:10px; outline:none;">
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label
+                            style="display:block; color:var(--text-muted); margin-bottom: 8px; font-size: 14px;">Content</label>
+                        <textarea name="content" rows="6" required placeholder="Describe the update in detail..."
+                            style="width:100%; padding:12px; background:#252525; border:1px solid #333; color:white; border-radius:10px; outline:none; resize:none;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-action btn-accept"
+                        style="padding: 12px 25px; width: auto; font-size: 14px;">
+                        <i class="fas fa-paper-plane"></i> Publish News
+                    </button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <div class="section-header">Manage Recent News</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Date Posted</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for news in all_news %}
+                        <tr>
+                            <td style="font-weight: bold;">{{ news.title }}</td>
+                            <td>{{ news.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <form method="POST" style="display:inline;"
+                                    onsubmit="return confirm('Delete this news post?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_news">
+                                    <input type="hidden" name="news_id" value="{{ news.id }}">
+                                    <button type="submit" class="btn-action btn-reject">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" style="text-align:center; color:var(--text-muted);">No news posted yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="users" class="section">
+            <div class="table-container">
+                <div class="section-header">Manage Job Seekers</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seeker in all_seekers %}
+                        <tr>
+                            <td>{{ seeker.user.username }}</td>
+                            <td>{{ seeker.user.email }}</td>
+                            <td>
+                                {% if seeker.user.is_active %}
+                                <span class="role-active">Active</span>
+                                {% else %}
+                                <span class="role-rejected">Restricted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn-action btn-view"
+                                    onclick="viewUser('{{ seeker.user.username|escapejs }}','{{ seeker.user.email|escapejs }}','{% if seeker.profile_image %}{{ seeker.profile_image.url }}{% endif %}','{{ seeker.contact_no|default:'N/A'|escapejs }}', '{{ seeker.skills|default:'None'|escapejs }}', '{{ seeker.experience|default:'0' }} Years', '{{ seeker.qualification|default:'N/A'|escapejs }}', '{{ seeker.about_me|default:'N/A'|escapejs }}', '{% if seeker.resume %}{{ seeker.resume.url }}{% endif %}')">View
+                                    Details</button>
+
+                                {% if seeker.user.id == request.user.id or seeker.user.is_superuser %}
+                                <span class="btn-action"
+                                    style="color: grey; background: #333; cursor: not-allowed;">Cannot Modify</span>
+                                {% else %}
+                                {% if seeker.user.is_active %}
+                                <a href="{% url 'verify_entity' seeker.user.id 'reject' %}?tab=users"
+                                    class="btn-action btn-reject">Reject</a>
+                                {% else %}
+                                <a href="{% url 'verify_entity' seeker.user.id 'accept' %}?tab=users"
+                                    class="btn-action btn-accept">Accept</a>
+                                {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="companies" class="section">
+            <div class="table-container">
+                <div class="section-header">Manage Companies</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in all_companies %}
+                        <tr>
+                            <td>{{ comp.name }}</td>
+                            <td>{{ comp.user.email }}</td>
+                            <td>
+                                {% if not comp.user.is_active %}
+                                <span class="role-rejected">Restricted</span>
+                                {% else %}
+                                <span class="role-active">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn-action btn-view"
+                                    onclick="viewCompany('{{ comp.name|escapejs }}','{{ comp.user.email|escapejs }}','{% if comp.logo %}{{ comp.logo.url }}{% endif %}','{{ comp.location|default:'N/A'|escapejs }}', '{{ comp.website|default:'N/A'|escapejs }}', '{{ comp.description|default:'N/A'|escapejs }}')">View
+                                    Details</button>
+
+                                {% if comp.user.id == request.user.id or comp.user.is_superuser %}
+                                <span class="btn-action"
+                                    style="color: grey; background: #333; cursor: not-allowed;">Cannot Modify</span>
+                                {% else %}
+                                {% if not comp.user.is_active %}
+                                <a href="{% url 'verify_entity' comp.user.id 'accept' %}?tab=companies"
+                                    class="btn-action btn-accept">Restore Access</a>
+                                {% else %}
+                                <a href="{% url 'verify_entity' comp.user.id 'reject' %}?tab=companies"
+                                    class="btn-action btn-reject">Reject</a>
+                                {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="jobs" class="section">
+            <div class="table-container">
+                <div class="section-header">Manage Jobs</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Company</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in all_jobs %}
+                        <tr>
+                            <td>{{ job.title }}</td>
+                            <td>{{ job.company.name }}</td>
+                            <td>{{ job.posted_date|date:"M d, Y" }}</td>
+                            <td>
+                                <button class="btn-action btn-view"
+                                    onclick="viewJob('{{ job.title|escapejs }}','{{ job.company.name|escapejs }}','{{ job.location|escapejs }}','{{ job.salary|default:'N/A'|escapejs }}','{{ job.job_type|default:'Full Time'|escapejs }}','{{ job.work_mode|default:'On-site'|escapejs }}','{{ job.experience|default:'0' }} Years','{{ job.vacancies|default:'1' }}','{{ job.description|escapejs }}','{{ job.qualifications|escapejs }}')">View
+                                    Details</button>
+                                <a href="{% url 'verify_job' job.id 'reject' %}?tab=jobs"
+                                    class="btn-action btn-reject">Remove</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="feedbacks" class="section">
+            <div class="section-header">Feedbacks</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <div class="feedback-card" onclick="showFeedbackTable('seeker')">
+                    <div style="font-size: 24px; font-weight: bold; color: #3b82f6;">Job Seekers</div>
+                    <div style="color: #a0a0a0;">View user feedback</div>
+                </div>
+                <div class="feedback-card" onclick="showFeedbackTable('company')">
+                    <div style="font-size: 24px; font-weight: bold; color: #f59e0b;">Companies</div>
+                    <div style="color: #a0a0a0;">View recruiter feedback</div>
+                </div>
+            </div>
+
+            <div id="seekerFeedbacks" class="table-container">
+                <h3 style="color: #3b82f6; margin-bottom: 15px;">Job Seeker Feedbacks</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fb in seeker_feedbacks %}
+                        <tr>
+                            <td>{{ fb.name }}</td>
+                            <td>{{ fb.email }}</td>
+                            <td>{{ fb.reason }}</td>
+                            <td>{{ fb.submitted_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'delete_feedback' fb.id %}" class="btn-action btn-reject"
+                                    onclick="return confirm('Delete this feedback?');">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}<tr>
+                            <td colspan="5" style="text-align:center;">No data.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div id="companyFeedbacks" class="table-container" style="display: none;">
+                <h3 style="color: #f59e0b; margin-bottom: 15px;">Company Feedbacks</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fb in company_feedbacks %}
+                        <tr>
+                            <td>{{ fb.name }}</td>
+                            <td>{{ fb.email }}</td>
+                            <td>{{ fb.reason }}</td>
+                            <td>{{ fb.submitted_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'delete_feedback' fb.id %}" class="btn-action btn-reject"
+                                    onclick="return confirm('Delete this feedback?');">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}<tr>
+                            <td colspan="5" style="text-align:center;">No data.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('userModal').style.display='none'">&times;</span>
+            <div class="modal-header-profile">
+                <div id="u_img"></div>
+                <div>
+                    <h2 id="u_name"></h2>
+                    <p id="u_email" style="color:#aaa; margin:0;"></p>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="detail-group"><span class="detail-label">Contact</span><span id="u_contact"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Experience</span><span id="u_exp"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Qualifications</span><span id="u_qual"
+                        class="detail-val"></span></div>
+            </div>
+            <div class="detail-group"><span class="detail-label">Skills</span><span id="u_skills"
+                    class="detail-val"></span></div>
+            <div class="detail-group"><span class="detail-label">About</span>
+                <p id="u_about" class="detail-val" style="color:#ddd;"></p>
+            </div>
+            <div id="u_resume_area" class="detail-group"></div>
+        </div>
+    </div>
+    <div id="companyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal"
+                onclick="document.getElementById('companyModal').style.display='none'">&times;</span>
+            <div class="modal-header-profile">
+                <div id="c_img"></div>
+                <div>
+                    <h2 id="c_name"></h2>
+                    <p id="c_email" style="color:#aaa; margin:0;"></p>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="detail-group"><span class="detail-label">Location</span><span id="c_loc"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Website</span><span id="c_web"
+                        class="detail-val"></span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="detail-group"><span class="detail-label">Description</span>
+                <p id="c_desc" class="detail-val" style="line-height:1.6; color:#ddd;"></p>
+            </div>
+        </div>
+    </div>
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('jobModal').style.display='none'">&times;</span>
+            <h2 id="j_title" style="margin-bottom:5px; color:#3b82f6;"></h2>
+            <p id="j_company" style="font-size:16px; margin-bottom:20px; font-weight:bold;"></p>
+            <div class="info-grid">
+                <div class="detail-group"><span class="detail-label">Location</span><span id="j_loc"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Salary</span><span id="j_sal"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Type</span><span id="j_type"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Mode</span><span id="j_mode"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Experience</span><span id="j_exp"
+                        class="detail-val"></span></div>
+                <div class="detail-group"><span class="detail-label">Vacancies</span><span id="j_vac"
+                        class="detail-val"></span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="detail-group"><span class="detail-label">Description</span>
+                <p id="j_desc" class="detail-val" style="color:#ddd; line-height:1.5;"></p>
+            </div>
+            <div class="detail-group"><span class="detail-label">Qualifications</span>
+                <p id="j_qual" class="detail-val" style="color:#ddd; line-height:1.5;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(id, element) {
+            // Update URL with current tab without refreshing
+            if (history.pushState) {
+                var newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?tab=' + id;
+                window.history.pushState({ path: newurl }, '', newurl);
+            }
+
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (element) element.classList.add('active');
+        }
+
+        // On page load, read the tab param and open that section
+        document.addEventListener("DOMContentLoaded", function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab) {
+                const element = document.querySelector(`.menu-item[onclick*="showSection('${tab}'"]`);
+                if (element) {
+                    showSection(tab, element);
+                } else {
+                    // Fallback to searching by partial ID match if exact matching fails
+                    const sections = document.querySelectorAll('.section');
+                    for (let s of sections) {
+                        if (s.id === tab) {
+                            const fallbackEl = document.querySelector(`.menu-item[onclick*="'${s.id}'"]`);
+                            showSection(s.id, fallbackEl);
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+        function toggleDropdown() { document.getElementById('profileDropdown').classList.toggle('show'); }
+        window.onclick = function (e) { if (!e.target.closest('.user-profile-container')) document.getElementById('profileDropdown').classList.remove('show'); }
+
+        function showFeedbackTable(type) {
+            if (type === 'seeker') {
+                document.getElementById('seekerFeedbacks').style.display = 'block';
+                document.getElementById('companyFeedbacks').style.display = 'none';
+            } else {
+                document.getElementById('seekerFeedbacks').style.display = 'none';
+                document.getElementById('companyFeedbacks').style.display = 'block';
+            }
+        }
+
+        function viewUser(name, email, img, contact, skills, exp, qual, about, resume) {
+            document.getElementById('u_name').innerText = name;
+            document.getElementById('u_email').innerText = email;
+            document.getElementById('u_contact').innerText = contact;
+            document.getElementById('u_skills').innerText = skills;
+            document.getElementById('u_exp').innerText = exp;
+            document.getElementById('u_qual').innerText = qual;
+            document.getElementById('u_about').innerText = about;
+            const imgDiv = document.getElementById('u_img');
+            if (img && img.length > 5) imgDiv.innerHTML = `<img src="${img}" class="modal-avatar">`;
+            else imgDiv.innerHTML = `<div class="modal-avatar" style="background:#3b82f6; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:30px;">${name.charAt(0)}</div>`;
+            const resDiv = document.getElementById('u_resume_area');
+            if (resume && resume.length > 5) resDiv.innerHTML = `<a href="${resume}" target="_blank" class="file-link"><i class="fas fa-file-pdf"></i> View Resume</a>`;
+            else resDiv.innerHTML = `<span style="color:#666; font-size:13px;">No Resume Uploaded</span>`;
+            document.getElementById('userModal').style.display = 'flex';
+        }
+        function viewCompany(name, email, img, loc, web, desc) {
+            document.getElementById('c_name').innerText = name;
+            document.getElementById('c_email').innerText = email;
+            document.getElementById('c_loc').innerText = loc;
+            document.getElementById('c_web').innerText = web;
+            document.getElementById('c_desc').innerText = desc;
+            const imgDiv = document.getElementById('c_img');
+            if (img && img.length > 5) imgDiv.innerHTML = `<img src="${img}" class="modal-avatar">`;
+            else imgDiv.innerHTML = `<div class="modal-avatar" style="background:#f59e0b; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:30px;">${name.charAt(0)}</div>`;
+            document.getElementById('companyModal').style.display = 'flex';
+        }
+        function viewJob(title, company, loc, sal, type, mode, exp, vac, desc, qual) {
+            document.getElementById('j_title').innerText = title;
+            document.getElementById('j_company').innerText = company;
+            document.getElementById('j_loc').innerText = loc;
+            document.getElementById('j_sal').innerText = sal;
+            document.getElementById('j_type').innerText = type;
+            document.getElementById('j_mode').innerText = mode;
+            document.getElementById('j_exp').innerText = exp;
+            document.getElementById('j_vac').innerText = vac;
+            document.getElementById('j_desc').innerText = desc;
+            document.getElementById('j_qual').innerText = qual;
+            document.getElementById('jobModal').style.display = 'flex';
+        }
+
+        const labels = {{ graph_labels| safe }};
+        const jobData = {{ job_graph_data| safe }};
+        const compData = {{ company_graph_data| safe }};
+        const userData = {{ user_graph_data| safe }};
+
+        function createAttractiveChart(canvasId, colorBase, data, label) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, colorBase.replace('1)', '0.5)'));
+            gradient.addColorStop(1, colorBase.replace('1)', '0.0)'));
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: colorBase,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#181818',
+                        pointBorderColor: colorBase,
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, labels: { color: '#ffffff', font: { family: 'Segoe UI', size: 12 } } },
+                        tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', titleColor: '#fff', bodyColor: '#fff', borderColor: '#333', borderWidth: 1, padding: 10 }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#a0a0a0', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#a0a0a0' }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        if (document.getElementById('jobsChart')) createAttractiveChart('jobsChart', 'rgba(59, 130, 246, 1)', jobData, 'Jobs Posted');
+        if (document.getElementById('companyChart')) createAttractiveChart('companyChart', 'rgba(245, 158, 11, 1)', compData, 'New Companies');
+        if (document.getElementById('userChart')) createAttractiveChart('userChart', 'rgba(16, 185, 129, 1)', userData, 'New Users');
+
+        let activeCount = 0, restrictedCount = 0;
+        {% for s in all_seekers %}
+        {% if s.user.is_active %} activeCount++; {% else %} restrictedCount++; {% endif %}
+        {% endfor %}
+        {% for c in all_companies %}
+        {% if c.user.is_active %} activeCount++; {% else %} restrictedCount++; {% endif %}
+        {% endfor %}
+
+        if (document.getElementById('statusChart')) {
+            new Chart(document.getElementById('statusChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Restricted'],
+                    datasets: [{
+                        data: [activeCount, restrictedCount],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderColor: '#181818',
+                        borderWidth: 5,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#fff', font: { size: 12 }, padding: 20 } }
+                    }
+                }
+            });
+        }
+
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.graph-slide');
+        if (slides.length > 0) {
+            setInterval(() => {
+                slides[slideIndex].classList.remove('active');
+                slideIndex++;
+                if (slideIndex >= slides.length) { slideIndex = 0; }
+                slides[slideIndex].classList.add('active');
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>

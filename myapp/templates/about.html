@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About Us - Job Wise</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #181818;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent-gradient: linear-gradient(90deg, #3b82f6, #06b6d4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+
+        /* HERO SECTION */
+        .hero {
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #0f0f0f 70%);
+            padding: 20px;
+        }
+        .hero h1 { font-size: 50px; font-weight: 800; margin-bottom: 10px; }
+        .hero span { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 18px; color: var(--text-muted); max-width: 600px; margin-top: 10px; }
+
+        /* CONTENT CONTAINER */
+        .container { max-width: 1000px; margin: 0 auto; padding: 50px 20px; }
+
+        /* SECTIONS */
+        .section-title { font-size: 30px; font-weight: 700; margin-bottom: 20px; border-left: 5px solid #3b82f6; padding-left: 15px; }
+        .text-block { color: #ccc; font-size: 16px; margin-bottom: 40px; text-align: justify; }
+
+        /* GRID */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 50px; }
+        .card { background: var(--bg-card); padding: 30px; border-radius: 16px; border: 1px solid #333; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: #3b82f6; }
+        .card h3 { font-size: 20px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .card i { color: #3b82f6; }
+
+        /* DEVELOPER SECTION */
+        .dev-section {
+            background: linear-gradient(145deg, #181818, #111);
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .dev-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #a0a0a0; margin-bottom: 10px; }
+        .dev-name { font-size: 36px; font-weight: 800; background: linear-gradient(90deg, #ef4444, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* NAV */
+        .nav-back { position: absolute; top: 30px; left: 30px; color: white; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 30px; transition: 0.3s; }
+        .nav-back:hover { background: white; color: black; }
+    </style>
+</head>
+<body>
+
+    <a href="javascript:history.back()" class="nav-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+
+    <div class="hero">
+        <h1>Redefining <span>Recruitment</span></h1>
+        <p>Job Wise is an advanced platform designed to bridge the gap between ambition and opportunity through technology.</p>
+    </div>
+
+    <div class="container">
+        <div class="section-title">Our Mission</div>
+        <div class="text-block">
+            <p>
+                At Job Wise, we believe that finding the right career path shouldn't be complicated. Our mission is to democratize the recruitment process by providing a transparent, efficient, and data-driven platform for both job seekers and employers.
+                <br><br>
+                We leverage modern web technologies to ensure that every resume reaches the right recruiter and every job posting finds the perfect candidate. By removing the clutter and focusing on usability, we enable professionals to focus on what truly matters: growth and innovation.
+            </p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fas fa-rocket"></i> Speed & Efficiency</h3>
+                <p style="color:#aaa;">Our platform is optimized for performance, ensuring that applications are processed in real-time without delays.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-shield-alt"></i> Secure & Private</h3>
+                <p style="color:#aaa;">We prioritize user data security with end-to-end protection, giving you peace of mind while you hunt for jobs.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> Smart Analytics</h3>
+                <p style="color:#aaa;">Both companies and candidates get detailed insights into application trends, helping make informed decisions.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-globe"></i> Global Reach</h3>
+                <p style="color:#aaa;">Connecting talent from every corner of the world with top-tier companies, breaking down geographical barriers.</p>
+            </div>
+        </div>
+
+        <div class="dev-section">
+            <div class="dev-label">Designed & Developed By</div>
+            <div class="dev-name">VYSAKH VINOD</div>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; color: #555; font-size: 12px;">
+            &copy; 2026 Job Wise. All Rights Reserved.
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,340 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Apply for {{ job.title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            background: #181818;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 900px;
+            border: 1px solid #333;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            background: #252525;
+            color: white;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #3b82f6;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+            color: #a0a0a0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #a0a0a0;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        /* UPLOAD SECTION */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .file-upload-wrapper {
+            border: 2px dashed #444;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: #1f1f1f;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: #3b82f6;
+            background: #252525;
+        }
+
+        /* FILE LIST STYLING */
+        #fileList {
+            margin-top: 15px;
+            width: 100%;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            font-size: 13px;
+            color: #d1d5db;
+            background: #2d2d2d;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #444;
+        }
+
+        .file-item i {
+            color: #3b82f6;
+            margin-right: 8px;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .remove-file {
+            color: #ef4444;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .remove-file:hover {
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Apply for <span style="color:#3b82f6">{{ job.title }}</span></h1>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(239, 68, 68, 0.2); font-size: 14px;">
+                        <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="form-grid">
+                <div><label>Full Name</label><input type="text" name="full_name" class="form-input" required
+                        value="{{ user.first_name }}"></div>
+                <div><label>Email</label><input type="email" name="email" class="form-input" required
+                        value="{{ user.email }}"></div>
+            </div>
+
+            <div class="form-grid">
+                <div><label>Contact 1</label><input type="text" name="contact_1" class="form-input" required minlength="10" maxlength="15" pattern="[0-9]{10,15}" title="Please enter a valid contact number between 10 and 15 digits."></div>
+                <div><label>Contact 2</label><input type="text" name="contact_2" class="form-input" minlength="10" maxlength="15" pattern="[0-9]{10,15}" title="Please enter a valid contact number between 10 and 15 digits."></div>
+            </div>
+
+            <h3>Address Details</h3>
+            <div class="form-grid">
+                <div><label>House No</label><input type="text" name="house_no" class="form-input"></div>
+                <div><label>House Name</label><input type="text" name="house_name" class="form-input"></div>
+            </div>
+            <div class="form-grid">
+                <div><label>Pincode</label><input type="text" name="pincode" class="form-input"></div>
+                <div><label>District</label><input type="text" name="district" class="form-input"></div>
+            </div>
+            <div class="form-grid">
+                <div><label>State</label><input type="text" name="state" class="form-input"></div>
+                <div><label>Country</label><input type="text" name="country" class="form-input"></div>
+            </div>
+
+            <h3>Professional Details</h3>
+            <div class="form-grid">
+                <div><label>Experience (Years)</label><input type="number" name="experience" class="form-input"></div>
+                <div><label>Highest Qualification</label><input type="text" name="qualification" class="form-input">
+                </div>
+            </div>
+
+            <label>Key Skills</label><input type="text" name="skills" class="form-input"
+                placeholder="e.g. Python, Django, React">
+
+            <label>About You</label>
+            <textarea name="about_you" class="form-input" rows="4"></textarea>
+
+            <h3>Attachments</h3>
+
+            <label>Resume (PDF/Doc)</label>
+            <input type="file" name="resume" class="form-input" required>
+
+            <div class="upload-grid">
+
+                <div>
+                    <label>Additional Documents (Max 15)</label>
+                    <div class="file-upload-wrapper" onclick="document.getElementById('addFiles').click()">
+                        <div id="uploadIconArea">
+                            <i class="fas fa-cloud-upload-alt"
+                                style="font-size: 30px; color: #3b82f6; margin-bottom: 10px;"></i>
+                            <div style="font-size: 13px; color: #a0a0a0; font-weight: 500;">Click to add files</div>
+                        </div>
+
+                        <div id="fileList"></div>
+
+                        <input type="file" name="additional_file" id="addFiles" multiple style="display:none;"
+                            onchange="handleFiles(this)">
+                    </div>
+                </div>
+
+                <div>
+                    <label>Describe these files</label>
+                    <textarea name="resume_description" class="form-input" rows="5"
+                        placeholder="e.g. 1. Degree Certificate&#10;2. Internship Letter..."
+                        style="height: 150px;"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 20px;">Submit Application</button>
+            <a href="{% url 'user_dashboard' %}?tab=search" class="back-link">Cancel</a>
+        </form>
+    </div>
+
+    <script>
+        // DataTransfer object to hold files
+        const fileStore = new DataTransfer();
+
+        function handleFiles(input) {
+            const files = input.files;
+
+            if (fileStore.items.length + files.length > 15) {
+                alert("You can only upload a maximum of 15 files in total.");
+                return;
+            }
+
+            for (let i = 0; i < files.length; i++) {
+                let exists = false;
+                for (let j = 0; j < fileStore.items.length; j++) {
+                    if (fileStore.files[j].name === files[i].name) exists = true;
+                }
+                if (!exists) {
+                    fileStore.items.add(files[i]);
+                }
+            }
+
+            input.files = fileStore.files;
+            renderFileList();
+        }
+
+        function renderFileList() {
+            const list = document.getElementById('fileList');
+            const iconArea = document.getElementById('uploadIconArea');
+            list.innerHTML = "";
+
+            if (fileStore.files.length > 0) {
+                iconArea.style.display = 'none';
+
+                for (let i = 0; i < fileStore.files.length; i++) {
+                    const file = fileStore.files[i];
+                    const div = document.createElement('div');
+                    div.className = 'file-item';
+                    div.innerHTML = `
+                        <div class="file-info">
+                            <i class="fas fa-file-alt"></i>
+                            <span>${file.name}</span>
+                        </div>
+                        <i class="fas fa-times remove-file" onclick="removeFile(${i}); event.stopPropagation();"></i>
+                    `;
+                    list.appendChild(div);
+                }
+            } else {
+                iconArea.style.display = 'block';
+            }
+        }
+
+        function removeFile(index) {
+            const input = document.getElementById('addFiles');
+            const newStore = new DataTransfer();
+
+            for (let i = 0; i < fileStore.files.length; i++) {
+                if (i !== index) {
+                    newStore.items.add(fileStore.files[i]);
+                }
+            }
+
+            fileStore.items.clear();
+            for (let i = 0; i < newStore.files.length; i++) {
+                fileStore.items.add(newStore.files[i]);
+            }
+
+            input.files = fileStore.files;
+            renderFileList();
+        }
+    </script>
+
+</body>
+
+</html>

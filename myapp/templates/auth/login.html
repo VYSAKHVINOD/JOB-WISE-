@@ -1,0 +1,832 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jobwise - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* REFINED COLORS - DARK THEME VARIANT */
+            --bg-left: #F3F4F6;
+            --bg-right: #000000;
+            --text-dark: #000000;
+            --text-light: #FFFFFF;
+            --text-muted-dark: #666666;
+            --text-muted-light: #A1A1AA;
+            
+            /* CHARACTER COLORS */
+            --char-purple: #7C3AED;
+            --char-black: #1F2937;
+            --char-orange: #F97316;
+            --char-yellow: #FACC15;
+            
+            --input-bg: #111111;
+            --input-border: #27272A;
+            --dashboard-blue: #0ea5e9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+
+        body {
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            overflow: hidden;
+        }
+
+        /* --- LEFT SIDE: ANIMATED CHARACTERS --- */
+        .left-side {
+            flex: 0.8;
+            background: var(--bg-left);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            overflow: hidden;
+            color: var(--text-dark);
+        }
+
+        .brand-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+        .brand-logo i { color: var(--dashboard-blue); font-size: 24px; }
+        .brand-quote {
+            font-size: 13px;
+            color: var(--text-muted-dark);
+            font-weight: 400;
+        }
+
+        .characters-area {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .character {
+            position: absolute;
+            transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            transform-origin: bottom center;
+        }
+
+        /* REFINED CHARACTERS MODELS - EVEN BASE ALIGNMENT */
+        
+        /* Purple (Tall - Back) */
+        .char-purple {
+            width: 260px;
+            height: 380px;
+            background: var(--char-purple);
+            border-radius: 20px;
+            z-index: 0;
+            bottom: 50px;
+            left: calc(50% - 210px);
+        }
+
+        /* Black (Middle) */
+        .char-black {
+            width: 180px;
+            height: 340px;
+            background: var(--char-black);
+            border-radius: 20px;
+            z-index: 5;
+            bottom: 50px;
+            left: calc(50% - 40px);
+        }
+
+        /* Orange (Front Left) */
+        .char-orange {
+            width: 240px;
+            height: 200px;
+            background: var(--char-orange);
+            border-radius: 120px 120px 0 0;
+            z-index: 10;
+            bottom: 50px;
+            left: calc(50% - 290px);
+        }
+
+        /* Yellow (Front Right) */
+        .char-yellow {
+            width: 140px;
+            height: 230px;
+            background: var(--char-yellow);
+            border-radius: 70px 70px 0 0;
+            z-index: 15;
+            bottom: 50px;
+            left: calc(50% + 50px);
+        }
+
+        /* Eyes */
+        .eyes-container {
+            display: flex;
+            gap: 18px;
+            margin-top: 40px;
+            position: absolute;
+            transition: transform 0.3s ease-out;
+            pointer-events: none;
+        }
+
+        .eye {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: height 0.1s;
+        }
+
+        .pupil {
+            width: 8px;
+            height: 8px;
+            background: #2D2D2D;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        /* Blinking animation */
+        .eye.blink {
+            height: 2px;
+        }
+
+        .footer-links {
+            z-index: 10;
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--text-muted-dark);
+        }
+        .footer-links a { color: inherit; text-decoration: none; }
+        .footer-links a:hover { text-decoration: underline; color: var(--text-dark); }
+
+        /* --- RIGHT SIDE: FORM --- */
+        .right-side {
+            flex: 1.2;
+            background: var(--bg-right);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+            color: var(--text-light);
+            overflow-y: auto; /* Allow scrolling */
+        }
+
+        /* Prevent scrolling on login screen specifically if desired, but general flex align-items might need adjustment */
+        .right-side:has(.screen.active#screen-login), 
+        .right-side:has(.screen.active#screen-select) {
+            overflow-y: hidden;
+            align-items: center;
+        }
+
+        .right-side:has(.screen.active#screen-reg-user), 
+        .right-side:has(.screen.active#screen-reg-company) {
+            align-items: flex-start; /* Start from top for long forms */
+            padding-top: 60px;
+            padding-bottom: 60px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+        p.subtitle { color: var(--text-muted-light); margin-bottom: 40px; font-size: 16px; }
+
+        .form-group { margin-bottom: 24px; position: relative; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 500; font-size: 14px; color: var(--text-light); }
+        
+        .input-wrapper { position: relative; width: 100%; }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 46px; /* Space for eye icon */
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            color: white;
+            transition: border-color 0.3s;
+        }
+        .form-input:focus { border-color: var(--char-purple); }
+
+        /* Icon turns white when entering (focusing) the field */
+        .input-wrapper:focus-within .view-icon {
+            color: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .btn-primary { background: white; color: black; margin-top: 10px; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .signup-text { text-align: center; margin-top: 40px; font-size: 14px; color: var(--text-muted-light); }
+        .signup-text a { color: white; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .signup-text a:hover { text-decoration: underline; }
+
+        /* --- SELECTION & REG SCREENS STYLING TWEAKS FOR DARK MODE --- */
+        .card-option {
+            padding: 24px;
+            background: #111;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: 0.3s;
+        }
+        .card-option:hover { border-color: white; transform: translateY(-2px); background: #161616; }
+        .card-option i { font-size: 24px; color: var(--char-purple); }
+        .card-option h3 { font-size: 18px; margin: 0; color: white; }
+        .card-option p { font-size: 13px; color: var(--text-muted-light); margin: 0; }
+
+        .btn-back {
+            background: none;
+            border: none;
+            color: var(--text-muted-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        .btn-back:hover { color: white; }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #EF4444;
+            color: #EF4444;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .left-side { display: none; }
+            .right-side { flex: 1; }
+        }
+
+        /* NEW: Password Strength & Suggestions */
+        .password-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .password-header label { margin-bottom: 0 !important; }
+        .suggestion-icon {
+            color: var(--text-muted-light);
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+            position: relative;
+        }
+        .suggestion-icon:hover { color: var(--char-purple); }
+
+        .suggestions-box {
+            background: #111;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: -15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+        .suggestions-box.active { display: block; }
+        .suggestions-box ul { list-style: none; padding-left: 0; }
+        .suggestions-box li {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #EF4444; /* Default to Red when not met */
+            transition: color 0.3s;
+        }
+        .suggestions-box li.valid { color: #10B981; } /* Green when met */
+        .suggestions-box li i { font-size: 12px; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .match-feedback {
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+        .match-feedback.error { color: #EF4444; display: block; }
+        .match-feedback.success { color: #10B981; display: block; }
+
+        .view-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted-light);
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+            z-index: 10;
+        }
+        .view-icon:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="left-side">
+        <div class="brand-header">
+            <div class="brand-logo">
+                <i class="fas fa-layer-group"></i>
+                <span>JOB WISE</span>
+            </div>
+            <div class="brand-quote">"Create your own opportunities."</div>
+        </div>
+
+        <div class="characters-area">
+            <!-- Purple Character -->
+            <div class="character char-purple" data-move-factor="0.02">
+                <div class="eyes-container">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+            <!-- Black Character -->
+            <div class="character char-black" data-move-factor="0.04">
+                <div class="eyes-container" style="margin-top: 50px;">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+            <!-- Orange Character -->
+            <div class="character char-orange" data-move-factor="0.06">
+                <div class="eyes-container" style="margin-top: 35px;">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+            <!-- Yellow Character -->
+            <div class="character char-yellow" data-move-factor="0.08">
+                <div class="eyes-container" style="margin-top: 45px;">
+                    <div class="eye"><div class="pupil"></div></div>
+                    <div class="eye"><div class="pupil"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <a href="{% url 'about_page' %}">About</a>
+        </div>
+    </div>
+
+    <div class="right-side">
+        <!-- LOGIN SCREEN -->
+        <div id="screen-login" class="screen active">
+            <h2>Welcome back!</h2>
+            <p class="subtitle">Please enter your details</p>
+
+            {% if error %}
+            <div class="error-box">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}" autocomplete="off">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-input" placeholder="Enter your username" required 
+                           onfocus="setIsTyping(true)" onblur="setIsTyping(false)" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-input" placeholder="••••••••" required 
+                           onfocus="setIsTyping(true)" onblur="setIsTyping(false)" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary">Log in</button>
+            </form>
+
+            <p class="signup-text">
+                Don't have an account? <a onclick="showScreen('screen-select')">Sign Up</a>
+            </p>
+        </div>
+
+        <!-- SELECTION SCREEN -->
+        <div id="screen-select" class="screen">
+            <button class="btn-back" onclick="showScreen('screen-login')"><i class="fas fa-arrow-left"></i> Back</button>
+            <h2>Join Us</h2>
+            <p class="subtitle">What are you looking for?</p>
+
+            <div class="card-option" onclick="showScreen('screen-reg-user')">
+                <i class="fas fa-user"></i>
+                <div>
+                    <h3>Job Seeker</h3>
+                    <p>I want to find a job</p>
+                </div>
+            </div>
+
+            <div class="card-option" onclick="showScreen('screen-reg-company')">
+                <i class="fas fa-building"></i>
+                <div>
+                    <h3>Company</h3>
+                    <p>I want to hire talent</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- REG USER SCREEN -->
+        <div id="screen-reg-user" class="screen">
+            <button class="btn-back" onclick="showScreen('screen-select')"><i class="fas fa-arrow-left"></i> Back</button>
+            <h2>Job Seeker Sign Up</h2>
+            <p class="subtitle">Create your personal account</p>
+
+            <form method="POST" action="{% url 'register_user' %}" id="reg-user-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <div class="password-header">
+                        <label>Password</label>
+                        <span class="suggestion-icon" onclick="toggleSuggestions('user-suggestions')">
+                            <i class="fas fa-shield-alt"></i> Suggestions
+                        </span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" name="password" id="user-pass" class="form-input" required 
+                               onkeyup="validatePassword(this, 'user-suggestions')"
+                               onfocus="toggleSuggestions('user-suggestions', true); setIsTyping(true)"
+                               onblur="toggleSuggestions('user-suggestions', false); setIsTyping(false)">
+                        <i class="fas fa-eye view-icon" onclick="togglePass('user-pass', this)"></i>
+                    </div>
+                </div>
+                
+                <div id="user-suggestions" class="suggestions-box">
+                    <ul>
+                        <li id="user-len"><i class="fas fa-circle"></i> At least 5 characters</li>
+                        <li id="user-num"><i class="fas fa-circle"></i> At least one digit</li>
+                        <li id="user-cap"><i class="fas fa-circle"></i> At least one uppercase letter</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" name="password_confirm" id="user-pass-conf" class="form-input" required onkeyup="checkMatch('user-pass', 'user-pass-conf', 'user-match')">
+                        <i class="fas fa-eye view-icon" onclick="togglePass('user-pass-conf', this)"></i>
+                    </div>
+                    <div id="user-match" class="match-feedback"></div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="user-reg-btn">Create Account</button>
+            </form>
+        </div>
+
+        <!-- REG COMPANY SCREEN -->
+        <div id="screen-reg-company" class="screen">
+            <button class="btn-back" onclick="showScreen('screen-select')"><i class="fas fa-arrow-left"></i> Back</button>
+            <h2>Company Sign Up</h2>
+            <p class="subtitle">Register your organization</p>
+
+            <form method="POST" action="{% url 'register_company' %}" id="reg-company-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="company_name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Username (for Login)</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Business Email</label>
+                    <input type="email" name="email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Headquarters Location</label>
+                    <input type="text" name="location" class="form-input" placeholder="e.g. New York, USA" required>
+                </div>
+                <div class="form-group">
+                    <div class="password-header">
+                        <label>Password</label>
+                        <span class="suggestion-icon" onclick="toggleSuggestions('comp-suggestions')">
+                            <i class="fas fa-shield-alt"></i> Suggestions
+                        </span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" name="password" id="comp-pass" class="form-input" required 
+                               onkeyup="validatePassword(this, 'comp-suggestions')"
+                               onfocus="toggleSuggestions('comp-suggestions', true); setIsTyping(true)"
+                               onblur="toggleSuggestions('comp-suggestions', false); setIsTyping(false)">
+                        <i class="fas fa-eye view-icon" onclick="togglePass('comp-pass', this)"></i>
+                    </div>
+                </div>
+
+                <div id="comp-suggestions" class="suggestions-box">
+                    <ul>
+                        <li id="comp-len"><i class="fas fa-circle"></i> At least 5 characters</li>
+                        <li id="comp-num"><i class="fas fa-circle"></i> At least one digit</li>
+                        <li id="comp-cap"><i class="fas fa-circle"></i> At least one uppercase letter</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" name="password_confirm" id="comp-pass-conf" class="form-input" required onkeyup="checkMatch('comp-pass', 'comp-pass-conf', 'comp-match')">
+                        <i class="fas fa-eye view-icon" onclick="togglePass('comp-pass-conf', this)"></i>
+                    </div>
+                    <div id="comp-match" class="match-feedback"></div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="comp-reg-btn">Register Company</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isTyping = false;
+    function setIsTyping(val) {
+        isTyping = val;
+        updatePositions(lastMousePos.x, lastMousePos.y);
+    }
+
+    let lastMousePos = { x: 0, y: 0 };
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // INTERACTION LOGIC
+    const characters = document.querySelectorAll('.character');
+
+    function updatePositions(clientX, clientY) {
+        lastMousePos = { x: clientX, y: clientY };
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+
+        characters.forEach(char => {
+            const rect = char.getBoundingClientRect();
+            const charCenterX = rect.left + rect.width / 2;
+            const charCenterY = rect.top + rect.height / 3;
+
+            const deltaX = clientX - charCenterX;
+            const deltaY = clientY - charCenterY;
+
+            // Face movement (px translation)
+            const faceX = Math.max(-15, Math.min(15, deltaX / 20));
+            const faceY = Math.max(-10, Math.min(10, deltaY / 30));
+
+            // Body lean (skew angle)
+            let bodySkew = Math.max(-6, Math.min(6, -deltaX / 120));
+            let translateX = 0;
+            let currentHeight = char.classList.contains('char-purple') ? 380 : 
+                               char.classList.contains('char-black') ? 340 : 
+                               char.classList.contains('char-orange') ? 200 : 230;
+
+            // Handle focused state "Stretch and Look"
+            if (isTyping) {
+                if (char.classList.contains('char-purple')) {
+                    currentHeight = 440;
+                    bodySkew = -12;
+                    translateX = 40;
+                } else if (char.classList.contains('char-black')) {
+                    currentHeight = 380;
+                    bodySkew *= 1.5;
+                }
+            }
+
+            char.style.height = `${currentHeight}px`;
+            char.style.transform = `skewX(${bodySkew}deg) translateX(${translateX}px)`;
+
+            // Move Eyes
+            const eyes = char.querySelector('.eyes-container');
+            if (eyes) {
+                eyes.style.transform = `translate(${faceX}px, ${faceY}px)`;
+            }
+
+            // Move Pupils (subtle extra track)
+            const pupils = char.querySelectorAll('.pupil');
+            pupils.forEach(pupil => {
+                const pMoveX = Math.max(-3, Math.min(3, deltaX / 100));
+                const pMoveY = Math.max(-2, Math.min(2, deltaY / 150));
+                pupil.style.transform = `translate(${pMoveX}px, ${pMoveY}px)`;
+            });
+        });
+    }
+
+    document.addEventListener('mousemove', (e) => {
+        updatePositions(e.clientX, e.clientY);
+    });
+
+    // Blinking logic
+    function randomBlink() {
+        const randomCharIndex = Math.floor(Math.random() * characters.length);
+        const charEyes = characters[randomCharIndex].querySelectorAll('.eye');
+        
+        charEyes.forEach(eye => eye.classList.add('blink'));
+        setTimeout(() => {
+            charEyes.forEach(eye => eye.classList.remove('blink'));
+        }, 150);
+
+        setTimeout(randomBlink, Math.random() * 3000 + 2000);
+    }
+    randomBlink();
+
+    // Password Visibility & Validation
+    function toggleSuggestions(boxId, forceShow) {
+        if (forceShow !== undefined) {
+            if (forceShow) {
+                document.getElementById(boxId).classList.add('active');
+                // Force validate to show initial red/green
+                const inputId = boxId === 'user-suggestions' ? 'user-pass' : 'comp-pass';
+                validatePassword(document.getElementById(inputId), boxId);
+            }
+            else document.getElementById(boxId).classList.remove('active');
+        } else {
+            document.getElementById(boxId).classList.toggle('active');
+        }
+    }
+
+    function togglePass(id, icon) {
+        const input = document.getElementById(id);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function validatePassword(input, boxId) {
+        const val = input.value;
+        const prefix = boxId === 'user-suggestions' ? 'user' : 'comp';
+        const formId = prefix === 'user' ? 'reg-user-form' : 'reg-company-form';
+        
+        // At least 5 chars
+        const lenValid = val.length >= 5;
+        document.getElementById(`${prefix}-len`).className = lenValid ? 'valid' : '';
+        document.getElementById(`${prefix}-len`).querySelector('i').className = lenValid ? 'fas fa-check-circle' : 'fas fa-circle';
+
+        // At least one digit
+        const numValid = /\d/.test(val);
+        document.getElementById(`${prefix}-num`).className = numValid ? 'valid' : '';
+        document.getElementById(`${prefix}-num`).querySelector('i').className = numValid ? 'fas fa-check-circle' : 'fas fa-circle';
+
+        // At least one uppercase
+        const capValid = /[A-Z]/.test(val);
+        document.getElementById(`${prefix}-cap`).className = capValid ? 'valid' : '';
+        document.getElementById(`${prefix}-cap`).querySelector('i').className = capValid ? 'fas fa-check-circle' : 'fas fa-circle';
+
+        // Check match if confirm field is not empty
+        const confId = prefix === 'user' ? 'user-pass-conf' : 'comp-pass-conf';
+        const matchId = prefix === 'user' ? 'user-match' : 'comp-match';
+        
+        updateSubmitState(prefix);
+
+        if (document.getElementById(confId).value) {
+            checkMatch(input.id, confId, matchId);
+        }
+    }
+
+    function checkMatch(passId, confId, feedbackId) {
+        const pass = document.getElementById(passId).value;
+        const conf = document.getElementById(confId).value;
+        const feedback = document.getElementById(feedbackId);
+        const prefix = passId.split('-')[0];
+        
+        if (!conf) {
+            feedback.className = 'match-feedback';
+            updateSubmitState(prefix);
+            return;
+        }
+
+        if (pass === conf) {
+            feedback.innerText = 'Passwords match';
+            feedback.className = 'match-feedback success';
+        } else {
+            feedback.innerText = 'Passwords do not match';
+            feedback.className = 'match-feedback error';
+        }
+
+        updateSubmitState(prefix);
+    }
+
+    function updateSubmitState(prefix) {
+        const pass = document.getElementById(`${prefix}-pass`).value;
+        const conf = document.getElementById(`${prefix}-pass-conf`).value;
+        const btn = document.getElementById(`${prefix}-reg-btn`);
+
+        const isStrong = pass.length >= 5 && /\d/.test(pass) && /[A-Z]/.test(pass);
+        const matches = pass === conf && conf !== '';
+
+        if (isStrong && matches) {
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+            btn.disabled = false;
+        } else {
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+            btn.disabled = true;
+        }
+    }
+
+    // Initialize button state
+    document.addEventListener('DOMContentLoaded', () => {
+        updateSubmitState('user');
+        updateSubmitState('comp');
+    });
+
+    // Force clear inputs on load to prevent persistent browser autofill
+    window.onload = function() {
+        setTimeout(() => {
+            const userField = document.querySelector('#screen-login input[name="username"]');
+            const passField = document.querySelector('#screen-login input[name="password"]');
+            if (userField) userField.value = '';
+            if (passField) passField.value = '';
+        }, 100);
+    };
+
+    // DJANGO ERROR HANDLING
+    {% if screen == 'register_user' %}
+        showScreen('screen-reg-user');
+    {% elif screen == 'register_company' %}
+        showScreen('screen-reg-company');
+    {% elif error %}
+        showScreen('screen-login');
+    {% endif %}
+</script>
+
+</body></html>

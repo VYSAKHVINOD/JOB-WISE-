@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB WISE - Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">J</div>
+                <div class="logo-text">JOB WISE</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Main</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="search_jobs.html" class="nav-link">
+                            <i class="fas fa-search"></i>
+                            <span>Search Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="my_jobs.html" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>My Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="saved_jobs.html" class="nav-link">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Saved Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="companies.html" class="nav-link">
+                            <i class="fas fa-building"></i>
+                            <span>Companies</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="statistics.html" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Statistics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="footer-info">
+                <div class="version">JOB WISE Dashboard 11.0.00</div>
+                <div class="copyright">JSSI 2023</div>
+                <div class="copyright">Designed by OpenAI</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Profile</h1>
+                    <div class="page-subtitle">Manage your account and profile settings</div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar">JD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">John Doe</div>
+                        <div class="user-role">Senior Developer</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="profile-container">
+                <!-- Profile Header -->
+                <div class="card profile-header">
+                    <div class="profile-cover"></div>
+                    <div class="profile-info">
+                        <div class="profile-avatar-large">JD</div>
+                        <div class="profile-details">
+                            <h2 id="profile-name">John Doe</h2>
+                            <div class="profile-title" id="profile-title">Senior Frontend Developer</div>
+                            <div class="profile-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="profile-location">New York, NY</span>
+                            </div>
+                            <div class="profile-stats">
+                                <div class="profile-stat">
+                                    <div class="stat-value">56</div>
+                                    <div class="stat-label">Applications</div>
+                                </div>
+                                <div class="profile-stat">
+                                    <div class="stat-value">14</div>
+                                    <div class="stat-label">Interviews</div>
+                                </div>
+                                <div class="profile-stat">
+                                    <div class="stat-value">8</div>
+                                    <div class="stat-label">Offers</div>
+                                </div>
+                                <div class="profile-stat">
+                                    <div class="stat-value">92%</div>
+                                    <div class="stat-label">Profile Complete</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="btn btn-primary" onclick="editProfile()">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </button>
+                            <button class="btn btn-secondary" onclick="shareProfile()">
+                                <i class="fas fa-share"></i> Share Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tabs -->
+                <div class="profile-tabs">
+                    <button class="profile-tab active" onclick="showTab('about')">About</button>
+                    <button class="profile-tab" onclick="showTab('experience')">Experience</button>
+                    <button class="profile-tab" onclick="showTab('education')">Education</button>
+                    <button class="profile-tab" onclick="showTab('skills')">Skills</button>
+                    <button class="profile-tab" onclick="showTab('documents')">Documents</button>
+                    <button class="profile-tab" onclick="showTab('settings')">Settings</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content active" id="about-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">About Me</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="editAbout()">Edit</button>
+                        </div>
+                        <div class="profile-about">
+                            <p id="profile-bio">Passionate senior frontend developer with 5+ years of experience building scalable web applications using React, TypeScript, and modern JavaScript. Specialized in creating responsive, user-friendly interfaces and optimizing performance. Proven track record of delivering high-quality code and collaborating effectively in agile teams.</p>
+                            
+                            <div class="contact-info">
+                                <h4>Contact Information</h4>
+                                <div class="contact-grid">
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <div>
+                                            <div class="contact-label">Email</div>
+                                            <div class="contact-value" id="profile-email">john.doe@example.com</div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-phone"></i>
+                                        <div>
+                                            <div class="contact-label">Phone</div>
+                                            <div class="contact-value" id="profile-phone">+1 (555) 123-4567</div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-link"></i>
+                                        <div>
+                                            <div class="contact-label">Portfolio</div>
+                                            <div class="contact-value" id="profile-portfolio">
+                                                <a href="#" id="profile-portfolio-link" target="_blank" style="color: var(--primary); text-decoration: none;">portfolio.johndoe.com</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fab fa-linkedin"></i>
+                                        <div>
+                                            <div class="contact-label">LinkedIn</div>
+                                            <div class="contact-value">linkedin.com/in/johndoe</div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fab fa-github"></i>
+                                        <div>
+                                            <div class="contact-label">GitHub</div>
+                                            <div class="contact-value">github.com/johndoe</div>
+                                        </div>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-globe"></i>
+                                        <div>
+                                            <div class="contact-label">Website</div>
+                                            <div class="contact-value">johndoe.dev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="experience-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Work Experience</h3>
+                            <button class="btn btn-primary btn-sm" onclick="addExperience()">
+                                <i class="fas fa-plus"></i> Add Experience
+                            </button>
+                        </div>
+                        <div class="experience-list">
+                            <div class="experience-item">
+                                <div class="experience-logo">T</div>
+                                <div class="experience-details">
+                                    <div class="experience-title">Senior Frontend Developer</div>
+                                    <div class="experience-company">Tech Solutions Inc.</div>
+                                    <div class="experience-duration">Jan 2020 - Present · 3 years 10 months</div>
+                                    <div class="experience-description">
+                                        <p>Lead frontend development for multiple client projects using React and TypeScript. Improved application performance by 40% through code optimization and implemented best practices for scalable architecture.</p>
+                                        <ul>
+                                            <li>Built and maintained 10+ React applications</li>
+                                            <li>Mentored 5 junior developers</li>
+                                            <li>Reduced page load time by 60%</li>
+                                            <li>Implemented comprehensive testing suite</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="experience-actions">
+                                    <button class="card-action-btn" onclick="editExperience(1)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="experience-item">
+                                <div class="experience-logo">D</div>
+                                <div class="experience-details">
+                                    <div class="experience-title">Frontend Developer</div>
+                                    <div class="experience-company">Digital Agency</div>
+                                    <div class="experience-duration">Mar 2018 - Dec 2019 · 1 year 10 months</div>
+                                    <div class="experience-description">
+                                        <p>Developed responsive websites and web applications for various clients. Collaborated with designers to implement pixel-perfect UI components.</p>
+                                        <ul>
+                                            <li>Built 20+ client websites</li>
+                                            <li>Implemented mobile-first responsive designs</li>
+                                            <li>Integrated third-party APIs</li>
+                                            <li>Improved development workflow with Git</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="experience-actions">
+                                    <button class="card-action-btn" onclick="editExperience(2)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="skills-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Skills & Expertise</h3>
+                            <button class="btn btn-primary btn-sm" onclick="addSkill()">
+                                <i class="fas fa-plus"></i> Add Skill
+                            </button>
+                        </div>
+                        <div class="skills-container">
+                            <div class="skill-category">
+                                <h4>Technical Skills</h4>
+                                <div class="skills-list">
+                                    <div class="skill-item">
+                                        <span class="skill-name">React.js</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 95%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Expert</span>
+                                    </div>
+                                    <div class="skill-item">
+                                        <span class="skill-name">TypeScript</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 90%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Expert</span>
+                                    </div>
+                                    <div class="skill-item">
+                                        <span class="skill-name">JavaScript (ES6+)</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 95%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Expert</span>
+                                    </div>
+                                    <div class="skill-item">
+                                        <span class="skill-name">HTML5 & CSS3</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 90%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Expert</span>
+                                    </div>
+                                    <div class="skill-item">
+                                        <span class="skill-name">Node.js</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 75%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Advanced</span>
+                                    </div>
+                                    <div class="skill-item">
+                                        <span class="skill-name">Python</span>
+                                        <div class="skill-level">
+                                            <div class="skill-level-bar" style="width: 70%;"></div>
+                                        </div>
+                                        <span class="skill-rating">Intermediate</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="skill-category">
+                                <h4>Tools & Technologies</h4>
+                                <div class="skills-tags">
+                                    <span class="skill-tag">Git</span>
+                                    <span class="skill-tag">Webpack</span>
+                                    <span class="skill-tag">Jest</span>
+                                    <span class="skill-tag">Cypress</span>
+                                    <span class="skill-tag">Docker</span>
+                                    <span class="skill-tag">AWS</span>
+                                    <span class="skill-tag">Figma</span>
+                                    <span class="skill-tag">Agile/Scrum</span>
+                                </div>
+                            </div>
+                            
+                            <div class="skill-category">
+                                <h4>Soft Skills</h4>
+                                <div class="skills-tags">
+                                    <span class="skill-tag">Team Leadership</span>
+                                    <span class="skill-tag">Problem Solving</span>
+                                    <span class="skill-tag">Communication</span>
+                                    <span class="skill-tag">Project Management</span>
+                                    <span class="skill-tag">Mentoring</span>
+                                    <span class="skill-tag">Time Management</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="settings-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Account Settings</h3>
+                        </div>
+                        <div class="settings-content">
+                            <div class="settings-section">
+                                <h4>Account Management</h4>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Email Address</div>
+                                        <div class="settings-value" id="settings-email">john.doe@example.com</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" onclick="changeEmail()">Change</button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Password</div>
+                                        <div class="settings-value">••••••••</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" onclick="changePassword()">Change</button>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section">
+                                <h4>Privacy & Security</h4>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Profile Visibility</div>
+                                        <div class="settings-value">Public</div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" onclick="changeVisibility()">Change</button>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section danger-zone">
+                                <h4>Danger Zone</h4>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Logout</div>
+                                        <div class="settings-value">Sign out of your account</div>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" onclick="logout()">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Delete Account</div>
+                                        <div class="settings-value">Permanently delete your account and all data</div>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteAccount()">
+                                        <i class="fas fa-trash"></i> Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="documents-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Documents</h3>
+                            <button class="btn btn-primary btn-sm" onclick="uploadDocument()">
+                                <i class="fas fa-upload"></i> Upload Document
+                            </button>
+                        </div>
+                        <div class="documents-list">
+                            <div class="document-item">
+                                <div class="document-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="document-details">
+                                    <div class="document-name">John_Doe_Resume.pdf</div>
+                                    <div class="document-meta">Updated 2 days ago · 245 KB</div>
+                                </div>
+                                <div class="document-actions">
+                                    <button class="card-action-btn" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Set as Primary">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="document-item">
+                                <div class="document-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="document-details">
+                                    <div class="document-name">Cover_Letter_Template.pdf</div>
+                                    <div class="document-meta">Updated 1 week ago · 180 KB</div>
+                                </div>
+                                <div class="document-actions">
+                                    <button class="card-action-btn" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Set as Primary">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="document-item">
+                                <div class="document-icon">
+                                    <i class="fas fa-file-image"></i>
+                                </div>
+                                <div class="document-details">
+                                    <div class="document-name">Portfolio_Samples.zip</div>
+                                    <div class="document-meta">Updated 2 weeks ago · 4.2 MB</div>
+                                </div>
+                                <div class="document-actions">
+                                    <button class="card-action-btn" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Set as Primary">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button class="card-action-btn" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Profile specific JavaScript
+        let activeTab = 'about';
+        
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.profile-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Add active class to clicked tab button
+            event.target.classList.add('active');
+            
+            activeTab = tabName;
+        }
+
+        function editProfile() {
+            showNotification('info', 'Edit Profile', 'Opening profile editor...');
+            // In real app, this would open edit modal/form
+        }
+
+        function shareProfile() {
+            showNotification('info', 'Share Profile', 'Generating shareable profile link...');
+            // In real app, this would generate share link
+            setTimeout(() => {
+                showNotification('success', 'Profile Link Generated', 'https://jobwise.com/profile/johndoe');
+            }, 1000);
+        }
+
+        function editAbout() {
+            showNotification('info', 'Edit About', 'Opening about section editor...');
+            // In real app, this would open edit form
+        }
+
+        function addExperience() {
+            showNotification('info', 'Add Experience', 'Opening experience form...');
+            // In real app, this would open add experience modal
+        }
+
+        function editExperience(id) {
+            showNotification('info', 'Edit Experience', `Editing experience #${id}...`);
+            // In real app, this would open edit modal
+        }
+
+        function addSkill() {
+            showNotification('info', 'Add Skill', 'Opening skill addition form...');
+            // In real app, this would open add skill modal
+        }
+
+        function uploadDocument() {
+            showNotification('info', 'Upload Document', 'Opening file upload dialog...');
+            // In real app, this would open file picker
+        }
+
+        function changeEmail() {
+            showNotification('info', 'Change Email', 'Email change functionality coming soon.');
+        }
+
+        function changePassword() {
+            showNotification('info', 'Change Password', 'Password change functionality coming soon.');
+        }
+
+        function changeVisibility() {
+            showNotification('info', 'Change Visibility', 'Profile visibility settings coming soon.');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                showNotification('warning', 'Delete Account', 'Account deletion functionality coming soon.');
+            }
+        }
+
+        // Initialize Profile page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update user data will be handled by initCommonElements in script.js
+            // But we can also set profile-specific data here
+            const userData = dashboardData.user;
+            
+            // Update settings email
+            const settingsEmail = document.getElementById('settings-email');
+            if (settingsEmail) {
+                settingsEmail.textContent = userData.email;
+            }
+            
+            // Update profile picture if available
+            const profileAvatarLarge = document.querySelector('.profile-avatar-large');
+            if (userData.profilePicture && profileAvatarLarge) {
+                profileAvatarLarge.style.backgroundImage = `url(${userData.profilePicture})`;
+                profileAvatarLarge.style.backgroundSize = 'cover';
+                profileAvatarLarge.style.backgroundPosition = 'center';
+                profileAvatarLarge.textContent = '';
+            }
+            
+            // Update skills section if skills are available
+            if (userData.skills && userData.skills.length > 0) {
+                const skillsTagsContainer = document.querySelector('.skills-tags');
+                if (skillsTagsContainer && skillsTagsContainer.parentElement.querySelector('h4').textContent === 'Tools & Technologies') {
+                    // Add user skills to the skills tags
+                    const existingTags = skillsTagsContainer.innerHTML;
+                    const userSkillsTags = userData.skills.map(skill => 
+                        `<span class="skill-tag">${skill}</span>`
+                    ).join('');
+                    skillsTagsContainer.innerHTML = existingTags + userSkillsTags;
+                }
+            }
+            
+            // Add CSS for profile
+            const style = document.createElement('style');
+            style.textContent = `
+                .profile-container {
+                    margin-top: 20px;
+                }
+                .profile-header {
+                    padding: 0;
+                    overflow: hidden;
+                }
+                .profile-cover {
+                    height: 150px;
+                    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                }
+                .profile-info {
+                    display: flex;
+                    padding: 0 30px 30px;
+                    margin-top: -50px;
+                    align-items: flex-end;
+                    flex-wrap: wrap;
+                    gap: 30px;
+                }
+                .profile-avatar-large {
+                    width: 150px;
+                    height: 150px;
+                    border-radius: 20px;
+                    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                    color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 48px;
+                    font-weight: 700;
+                    border: 5px solid white;
+                    box-shadow: var(--shadow);
+                }
+                .profile-details {
+                    flex: 1;
+                }
+                .profile-details h2 {
+                    font-size: 32px;
+                    margin-bottom: 5px;
+                    color: var(--dark);
+                }
+                .profile-title {
+                    font-size: 18px;
+                    color: var(--secondary);
+                    margin-bottom: 10px;
+                }
+                .profile-location {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    color: var(--secondary);
+                    margin-bottom: 20px;
+                }
+                .profile-stats {
+                    display: flex;
+                    gap: 30px;
+                    flex-wrap: wrap;
+                }
+                .profile-stat {
+                    text-align: center;
+                }
+                .profile-stat .stat-value {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: var(--primary);
+                }
+                .profile-stat .stat-label {
+                    font-size: 14px;
+                    color: var(--secondary);
+                }
+                .profile-actions {
+                    display: flex;
+                    gap: 10px;
+                }
+                .profile-tabs {
+                    display: flex;
+                    gap: 10px;
+                    margin: 25px 0;
+                    flex-wrap: wrap;
+                }
+                .profile-tab {
+                    padding: 12px 24px;
+                    background: none;
+                    border: none;
+                    border-bottom: 3px solid transparent;
+                    color: var(--secondary);
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                }
+                .profile-tab:hover {
+                    color: var(--primary);
+                }
+                .profile-tab.active {
+                    color: var(--primary);
+                    border-bottom-color: var(--primary);
+                }
+                .tab-content {
+                    display: none;
+                }
+                .tab-content.active {
+                    display: block;
+                }
+                .profile-about {
+                    padding: 20px 0;
+                }
+                .profile-about p {
+                    color: var(--secondary);
+                    line-height: 1.6;
+                    margin-bottom: 30px;
+                }
+                .contact-info h4 {
+                    margin-bottom: 20px;
+                    color: var(--dark);
+                }
+                .contact-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                    gap: 20px;
+                }
+                .contact-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    padding: 15px;
+                    background-color: var(--light);
+                    border-radius: var(--radius);
+                }
+                .contact-item i {
+                    font-size: 20px;
+                    color: var(--primary);
+                    width: 30px;
+                }
+                .contact-label {
+                    font-size: 12px;
+                    color: var(--secondary);
+                    margin-bottom: 2px;
+                }
+                .contact-value {
+                    font-weight: 600;
+                    color: var(--dark);
+                }
+                .experience-list {
+                    padding: 20px 0;
+                }
+                .experience-item {
+                    display: flex;
+                    gap: 20px;
+                    padding: 20px 0;
+                    border-bottom: 1px solid var(--border);
+                }
+                .experience-item:last-child {
+                    border-bottom: none;
+                }
+                .experience-logo {
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 12px;
+                    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                    color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 20px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                }
+                .experience-details {
+                    flex: 1;
+                }
+                .experience-title {
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: var(--dark);
+                    margin-bottom: 5px;
+                }
+                .experience-company {
+                    font-size: 16px;
+                    color: var(--secondary);
+                    margin-bottom: 5px;
+                }
+                .experience-duration {
+                    font-size: 14px;
+                    color: var(--secondary);
+                    margin-bottom: 15px;
+                }
+                .experience-description {
+                    color: var(--secondary);
+                    line-height: 1.6;
+                }
+                .experience-description ul {
+                    padding-left: 20px;
+                    margin-top: 10px;
+                }
+                .experience-description li {
+                    margin-bottom: 5px;
+                }
+                .experience-actions {
+                    display: flex;
+                    gap: 10px;
+                }
+                .skills-container {
+                    padding: 20px 0;
+                }
+                .skill-category {
+                    margin-bottom: 30px;
+                }
+                .skill-category h4 {
+                    margin-bottom: 15px;
+                    color: var(--dark);
+                }
+                .skills-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 15px;
+                    margin-bottom: 25px;
+                }
+                .skill-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                }
+                .skill-name {
+                    width: 150px;
+                    font-weight: 600;
+                    color: var(--dark);
+                }
+                .skill-level {
+                    flex: 1;
+                    height: 8px;
+                    background-color: var(--light);
+                    border-radius: 4px;
+                    overflow: hidden;
+                }
+                .skill-level-bar {
+                    height: 100%;
+                    background-color: var(--primary);
+                    border-radius: 4px;
+                }
+                .skill-rating {
+                    width: 80px;
+                    text-align: right;
+                    font-size: 14px;
+                    color: var(--secondary);
+                }
+                .skills-tags {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                }
+                .skill-tag {
+                    padding: 8px 15px;
+                    background-color: rgba(74, 107, 255, 0.1);
+                    color: var(--primary);
+                    border-radius: 20px;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+                .documents-list {
+                    padding: 20px 0;
+                }
+                .document-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                    padding: 15px;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius);
+                    margin-bottom: 15px;
+                    transition: all 0.3s;
+                }
+                .document-item:hover {
+                    border-color: var(--primary);
+                    background-color: rgba(74, 107, 255, 0.05);
+                }
+                .document-icon {
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 10px;
+                    background-color: rgba(220, 53, 69, 0.1);
+                    color: var(--danger);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 20px;
+                }
+                .document-details {
+                    flex: 1;
+                }
+                .document-name {
+                    font-weight: 600;
+                    color: var(--dark);
+                    margin-bottom: 5px;
+                }
+                .document-meta {
+                    font-size: 14px;
+                    color: var(--secondary);
+                }
+                .document-actions {
+                    display: flex;
+                    gap: 10px;
+                }
+                .settings-content {
+                    padding: 20px 0;
+                }
+                .settings-section {
+                    margin-bottom: 30px;
+                    padding-bottom: 30px;
+                    border-bottom: 1px solid var(--border);
+                }
+                .settings-section:last-child {
+                    border-bottom: none;
+                }
+                .settings-section.danger-zone {
+                    border-top: 2px solid var(--danger);
+                    padding-top: 20px;
+                    margin-top: 20px;
+                }
+                .settings-section h4 {
+                    margin-bottom: 20px;
+                    color: var(--dark);
+                    font-size: 18px;
+                }
+                .settings-item {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 15px;
+                    background-color: var(--light);
+                    border-radius: var(--radius);
+                    margin-bottom: 15px;
+                }
+                .settings-info {
+                    flex: 1;
+                }
+                .settings-label {
+                    font-weight: 600;
+                    color: var(--dark);
+                    margin-bottom: 5px;
+                }
+                .settings-value {
+                    color: var(--secondary);
+                    font-size: 14px;
+                }
+                .danger-zone .settings-item {
+                    background-color: rgba(220, 53, 69, 0.05);
+                }
+                
+                @media (max-width: 768px) {
+                    .profile-info {
+                        flex-direction: column;
+                        align-items: flex-start;
+                    }
+                    .profile-avatar-large {
+                        width: 100px;
+                        height: 100px;
+                        font-size: 32px;
+                    }
+                    .contact-grid {
+                        grid-template-columns: 1fr;
+                    }
+                    .skill-item {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 10px;
+                    }
+                    .skill-name, .skill-rating {
+                        width: 100%;
+                    }
+                    .skill-level {
+                        width: 100%;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

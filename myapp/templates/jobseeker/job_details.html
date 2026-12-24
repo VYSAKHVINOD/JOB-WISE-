@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB WISE - Job Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">J</div>
+                <div class="logo-text">JOB WISE</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Main</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="search_jobs.html" class="nav-link">
+                            <i class="fas fa-search"></i>
+                            <span>Search Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="my_jobs.html" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>My Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="saved_jobs.html" class="nav-link">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Saved Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="companies.html" class="nav-link">
+                            <i class="fas fa-building"></i>
+                            <span>Companies</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="statistics.html" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Statistics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="footer-info">
+                <div class="version">JOB WISE Dashboard 11.0.00</div>
+                <div class="copyright">JSSI 2023</div>
+                <div class="copyright">Designed by OpenAI</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Job Details</h1>
+                    <div class="page-subtitle">View complete job information and apply</div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar">JD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">John Doe</div>
+                        <div class="user-role">Senior Developer</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Details Content -->
+            <div class="job-details-container">
+                <!-- Job Header -->
+                <div class="card job-header-card">
+                    <div class="job-header-content">
+                        <div class="job-header-main">
+                            <div class="company-logo-large">S</div>
+                            <div>
+                                <h2 id="job-title">Senior Frontend Developer</h2>
+                                <div class="job-company-large" id="job-company">Spotify</div>
+                                <div class="job-location-large">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span id="job-location">London, UK (Remote)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="job-header-actions">
+                            <div class="job-salary-large" id="job-salary">$165,000 – $174,000</div>
+                            <div class="job-type-large" id="job-type">FULL-TIME</div>
+                            <div class="job-actions-large">
+                                <button class="btn btn-secondary" id="save-job-btn" onclick="toggleSaveJob()">
+                                    <i class="fas fa-bookmark"></i> Save Job
+                                </button>
+                                <button class="btn btn-primary" onclick="applyToJob()">
+                                    <i class="fas fa-paper-plane"></i> Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="job-meta-info">
+                        <div class="job-meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Posted: <strong id="job-posted">2 days ago</strong></span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Deadline: <strong id="job-deadline">Nov 15, 2023</strong></span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-users"></i>
+                            <span>Applicants: <strong id="job-applicants">245</strong></span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span>Views: <strong id="job-views">1,234</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Content Grid -->
+                <div class="job-content-grid">
+                    <!-- Left Column -->
+                    <div class="job-left-column">
+                        <!-- Job Description -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Job Description</h3>
+                            </div>
+                            <div class="job-description" id="job-description">
+                                <p>We are looking for a talented Senior Frontend Developer to join our team at Spotify. You will be responsible for building the next generation of music streaming experiences for millions of users worldwide.</p>
+                                
+                                <h4>Responsibilities:</h4>
+                                <ul>
+                                    <li>Develop new user-facing features using React.js</li>
+                                    <li>Build reusable components and front-end libraries for future use</li>
+                                    <li>Translate designs and wireframes into high-quality code</li>
+                                    <li>Optimize components for maximum performance across a vast array of web-capable devices and browsers</li>
+                                    <li>Collaborate with product team and graphic designers</li>
+                                    <li>Learn and understand user interactions</li>
+                                    <li>Develop a flexible and well-structured front-end architecture</li>
+                                </ul>
+                                
+                                <h4>What We Offer:</h4>
+                                <ul>
+                                    <li>Competitive salary and equity package</li>
+                                    <li>Comprehensive health, dental, and vision insurance</li>
+                                    <li>Flexible work hours and remote work options</li>
+                                    <li>Professional development budget</li>
+                                    <li>Generous vacation policy</li>
+                                    <li>Stocked kitchen with snacks and drinks</li>
+                                    <li>Team events and offsites</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Requirements</h3>
+                            </div>
+                            <div class="job-requirements" id="job-requirements">
+                                <h4>Required Skills:</h4>
+                                <ul>
+                                    <li>5+ years of experience with React.js and modern JavaScript</li>
+                                    <li>Strong proficiency in JavaScript, including DOM manipulation and the JavaScript object model</li>
+                                    <li>Thorough understanding of React.js and its core principles</li>
+                                    <li>Experience with popular React.js workflows (such as Flux or Redux)</li>
+                                    <li>Familiarity with newer specifications of EcmaScript</li>
+                                    <li>Experience with data structure libraries (e.g., Immutable.js)</li>
+                                    <li>Knowledge of isomorphic React is a plus</li>
+                                    <li>Familiarity with RESTful APIs</li>
+                                    <li>Knowledge of modern authorization mechanisms, such as JSON Web Token</li>
+                                    <li>Familiarity with modern front-end build pipelines and tools</li>
+                                    <li>Experience with common front-end development tools such as Babel, Webpack, NPM, etc.</li>
+                                    <li>Ability to understand business requirements and translate them into technical requirements</li>
+                                    <li>A knack for benchmarking and optimization</li>
+                                    <li>Familiarity with code versioning tools (such as Git)</li>
+                                </ul>
+                                
+                                <h4>Preferred Qualifications:</h4>
+                                <ul>
+                                    <li>Experience with TypeScript</li>
+                                    <li>Experience with server-side rendering</li>
+                                    <li>Experience with testing frameworks (Jest, React Testing Library)</li>
+                                    <li>Knowledge of Node.js and Express.js</li>
+                                    <li>Experience with CI/CD pipelines</li>
+                                    <li>Contributions to open-source projects</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Application Process -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Application Process</h3>
+                            </div>
+                            <div class="application-process">
+                                <div class="process-step">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <h4>Submit Application</h4>
+                                        <p>Submit your application through this platform. Make sure your resume and cover letter are updated.</p>
+                                    </div>
+                                </div>
+                                <div class="process-step">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <h4>Technical Assessment</h4>
+                                        <p>Complete a technical assessment to demonstrate your skills. This usually takes 60-90 minutes.</p>
+                                    </div>
+                                </div>
+                                <div class="process-step">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <h4>Technical Interview</h4>
+                                        <p>Participate in a technical interview with our engineering team. Be prepared to discuss your experience and solve coding problems.</p>
+                                    </div>
+                                </div>
+                                <div class="process-step">
+                                    <div class="step-number">4</div>
+                                    <div class="step-content">
+                                        <h4>Culture Fit Interview</h4>
+                                        <p>Meet with team members to discuss company culture and ensure mutual fit.</p>
+                                    </div>
+                                </div>
+                                <div class="process-step">
+                                    <div class="step-number">5</div>
+                                    <div class="step-content">
+                                        <h4>Offer</h4>
+                                        <p>Receive an offer and join our team! The entire process typically takes 2-3 weeks.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="job-right-column">
+                        <!-- Quick Apply -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Quick Apply</h3>
+                            </div>
+                            <div class="quick-apply-form">
+                                <div class="form-group">
+                                    <label>Upload Resume</label>
+                                    <div class="file-upload">
+                                        <input type="file" id="resume-upload" accept=".pdf,.doc,.docx">
+                                        <label for="resume-upload" class="file-upload-label">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <span>Choose file or drag here</span>
+                                        </label>
+                                        <div class="file-info" id="file-info">No file chosen</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Cover Letter</label>
+                                    <textarea placeholder="Write a brief cover letter (optional)" rows="4"></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Availability</label>
+                                    <select>
+                                        <option value="">Select your availability</option>
+                                        <option value="immediate">Immediately</option>
+                                        <option value="2weeks">2 Weeks</option>
+                                        <option value="1month">1 Month</option>
+                                        <option value="2months">2 Months</option>
+                                        <option value="negotiable">Negotiable</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Expected Salary</label>
+                                    <input type="text" placeholder="e.g., $160,000" value="$165,000">
+                                </div>
+                                
+                                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="submitApplication()">
+                                    <i class="fas fa-paper-plane"></i> Submit Application
+                                </button>
+                                
+                                <div class="application-note">
+                                    <p><i class="fas fa-info-circle"></i> By applying, you agree to share your profile with the employer.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Company Info -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">About Spotify</h3>
+                            </div>
+                            <div class="company-info">
+                                <div class="company-stats">
+                                    <div class="company-stat">
+                                        <div class="stat-value">8,000+</div>
+                                        <div class="stat-label">Employees</div>
+                                    </div>
+                                    <div class="company-stat">
+                                        <div class="stat-value">180+</div>
+                                        <div class="stat-label">Countries</div>
+                                    </div>
+                                    <div class="company-stat">
+                                        <div class="stat-value">456M+</div>
+                                        <div class="stat-label">Users</div>
+                                    </div>
+                                </div>
+                                <p>Spotify transformed music listening forever when it launched in 2008. Discover, manage and share over 80 million tracks for free, or upgrade to Spotify Premium to access exclusive features including offline mode, improved sound quality, and an ad-free music listening experience.</p>
+                                
+                                <div class="company-links">
+                                    <a href="#" class="company-link">
+                                        <i class="fas fa-globe"></i> Website
+                                    </a>
+                                    <a href="#" class="company-link">
+                                        <i class="fab fa-linkedin"></i> LinkedIn
+                                    </a>
+                                    <a href="#" class="company-link">
+                                        <i class="fab fa-twitter"></i> Twitter
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Similar Jobs -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Similar Jobs</h3>
+                            </div>
+                            <div class="similar-jobs">
+                                <div class="similar-job">
+                                    <div class="similar-job-title">Frontend Engineer</div>
+                                    <div class="similar-job-company">Meta</div>
+                                    <div class="similar-job-salary">$160,000 – $192,000</div>
+                                    <button class="btn btn-primary btn-sm" onclick="viewSimilarJob(1)">View</button>
+                                </div>
+                                <div class="similar-job">
+                                    <div class="similar-job-title">React Developer</div>
+                                    <div class="similar-job-company">Netflix</div>
+                                    <div class="similar-job-salary">$170,000 – $200,000</div>
+                                    <button class="btn btn-primary btn-sm" onclick="viewSimilarJob(2)">View</button>
+                                </div>
+                                <div class="similar-job">
+                                    <div class="similar-job-title">UI Developer</div>
+                                    <div class="similar-job-company">Apple</div>
+                                    <div class="similar-job-salary">$155,000 – $185,000</div>
+                                    <button class="btn btn-primary btn-sm" onclick="viewSimilarJob(3)">View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Job Details specific JavaScript
+        let jobSaved = false;
+        
+        function toggleSaveJob() {
+            jobSaved = !jobSaved;
+            const btn = document.getElementById('save-job-btn');
+            
+            if (jobSaved) {
+                btn.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-success');
+                showNotification('success', 'Job Saved', 'This job has been added to your saved jobs.');
+            } else {
+                btn.innerHTML = '<i class="fas fa-bookmark"></i> Save Job';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-secondary');
+                showNotification('info', 'Job Unsaved', 'This job has been removed from saved jobs.');
+            }
+        }
+
+        function applyToJob() {
+            showNotification('info', 'Application Started', 'Opening application form...');
+            // Scroll to quick apply form
+            document.querySelector('.quick-apply-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function submitApplication() {
+            const fileInput = document.getElementById('resume-upload');
+            
+            if (!fileInput.files.length) {
+                showNotification('warning', 'Resume Required', 'Please upload your resume before applying.');
+                return;
+            }
+            
+            showNotification('success', 'Application Submitted', 
+                'Your application has been submitted successfully! You will hear back from the employer soon.');
+            
+            // Reset form
+            fileInput.value = '';
+            document.getElementById('file-info').textContent = 'No file chosen';
+            
+            // Update button
+            const applyBtn = document.querySelector('.quick-apply-form .btn-primary');
+            applyBtn.innerHTML = '<i class="fas fa-check"></i> Applied';
+            applyBtn.disabled = true;
+            applyBtn.classList.remove('btn-primary');
+            applyBtn.classList.add('btn-success');
+        }
+
+        function viewSimilarJob(jobId) {
+            showNotification('info', 'Loading Job', 'Opening similar job details...');
+            // In real app, this would navigate to another job details page
+        }
+
+        // File upload handling
+        document.getElementById('resume-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('file-info').textContent = file.name;
+            }
+        });
+
+        // Initialize Job Details page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add CSS for job details
+            const style = document.createElement('style');
+            style.textContent = `
+                .job-details-container {
+                    margin-top: 20px;
+                }
+                .empty-state {
+                    text-align: center;
+                    padding: 80px 20px;
+                    color: var(--secondary);
+                }
+                .empty-state i {
+                    font-size: 64px;
+                    margin-bottom: 20px;
+                    opacity: 0.5;
+                }
+                .empty-state h3 {
+                    margin-bottom: 10px;
+                    color: var(--dark);
+                }
+                .empty-state p {
+                    margin-bottom: 20px;
+                }
+                .job-header-card {
+                    background: linear-gradient(135deg, rgba(74, 107, 255, 0.1) 0%, rgba(74, 107, 255, 0.05) 100%);
+                    border-left: 5px solid var(--primary);
+                }
+                .job-header-content {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    margin-bottom: 20px;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                }
+                .job-header-main {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                }
+                .company-logo-large {
+                    width: 80px;
+                    height: 80px;
+                    border-radius: 20px;
+                    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                    color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 32px;
+                    font-weight: 700;
+                }
+                .job-header-main h2 {
+                    font-size: 28px;
+                    margin-bottom: 5px;
+                    color: var(--dark);
+                }
+                .job-company-large {
+                    font-size: 18px;
+                    color: var(--secondary);
+                    margin-bottom: 10px;
+                }
+                .job-location-large {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    color: var(--secondary);
+                }
+                .job-header-actions {
+                    text-align: right;
+                }
+                .job-salary-large {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: var(--success);
+                    margin-bottom: 10px;
+                }
+                .job-type-large {
+                    background-color: var(--primary);
+                    color: white;
+                    padding: 6px 15px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    display: inline-block;
+                    margin-bottom: 15px;
+                }
+                .job-actions-large {
+                    display: flex;
+                    gap: 10px;
+                }
+                .job-meta-info {
+                    display: flex;
+                    gap: 30px;
+                    flex-wrap: wrap;
+                    padding-top: 20px;
+                    border-top: 1px solid var(--border);
+                }
+                .job-meta-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    color: var(--secondary);
+                }
+                .job-meta-item strong {
+                    color: var(--dark);
+                }
+                .job-content-grid {
+                    display: grid;
+                    grid-template-columns: 2fr 1fr;
+                    gap: 25px;
+                    margin-top: 25px;
+                }
+                .job-description h4, .job-requirements h4 {
+                    margin-top: 20px;
+                    margin-bottom: 10px;
+                    color: var(--dark);
+                }
+                .job-description ul, .job-requirements ul {
+                    padding-left: 20px;
+                    margin-bottom: 15px;
+                }
+                .job-description li, .job-requirements li {
+                    margin-bottom: 8px;
+                    color: var(--secondary);
+                }
+                .application-process {
+                    margin-top: 20px;
+                }
+                .process-step {
+                    display: flex;
+                    gap: 15px;
+                    margin-bottom: 20px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid var(--border);
+                }
+                .process-step:last-child {
+                    border-bottom: none;
+                    margin-bottom: 0;
+                }
+                .step-number {
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    background-color: var(--primary);
+                    color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 600;
+                    flex-shrink: 0;
+                }
+                .step-content h4 {
+                    margin-bottom: 5px;
+                    color: var(--dark);
+                }
+                .step-content p {
+                    color: var(--secondary);
+                    font-size: 14px;
+                    line-height: 1.5;
+                }
+                .quick-apply-form .form-group {
+                    margin-bottom: 20px;
+                }
+                .quick-apply-form label {
+                    display: block;
+                    margin-bottom: 8px;
+                    font-weight: 500;
+                    color: var(--dark);
+                }
+                .quick-apply-form textarea,
+                .quick-apply-form select,
+                .quick-apply-form input[type="text"] {
+                    width: 100%;
+                    padding: 10px 15px;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius);
+                    font-size: 14px;
+                }
+                .file-upload {
+                    border: 2px dashed var(--border);
+                    border-radius: var(--radius);
+                    padding: 20px;
+                    text-align: center;
+                    cursor: pointer;
+                    transition: border-color 0.3s;
+                }
+                .file-upload:hover {
+                    border-color: var(--primary);
+                }
+                .file-upload input[type="file"] {
+                    display: none;
+                }
+                .file-upload-label {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 10px;
+                    cursor: pointer;
+                    color: var(--secondary);
+                }
+                .file-upload-label i {
+                    font-size: 24px;
+                    color: var(--primary);
+                }
+                .file-info {
+                    margin-top: 10px;
+                    font-size: 14px;
+                    color: var(--secondary);
+                }
+                .application-note {
+                    margin-top: 20px;
+                    padding: 15px;
+                    background-color: rgba(74, 107, 255, 0.05);
+                    border-radius: var(--radius);
+                    font-size: 13px;
+                    color: var(--secondary);
+                }
+                .application-note i {
+                    color: var(--primary);
+                    margin-right: 5px;
+                }
+                .company-stats {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 15px;
+                    margin-bottom: 20px;
+                }
+                .company-stat {
+                    text-align: center;
+                    padding: 15px;
+                    background-color: var(--light);
+                    border-radius: var(--radius);
+                }
+                .company-stat .stat-value {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: var(--primary);
+                    margin-bottom: 5px;
+                }
+                .company-stat .stat-label {
+                    font-size: 12px;
+                    color: var(--secondary);
+                }
+                .company-info p {
+                    color: var(--secondary);
+                    margin-bottom: 20px;
+                    line-height: 1.6;
+                }
+                .company-links {
+                    display: flex;
+                    gap: 15px;
+                }
+                .company-link {
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    color: var(--primary);
+                    text-decoration: none;
+                    font-size: 14px;
+                }
+                .company-link:hover {
+                    text-decoration: underline;
+                }
+                .similar-jobs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 15px;
+                }
+                .similar-job {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 15px;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius);
+                }
+                .similar-job-title {
+                    font-weight: 600;
+                    color: var(--dark);
+                }
+                .similar-job-company {
+                    font-size: 14px;
+                    color: var(--secondary);
+                }
+                .similar-job-salary {
+                    font-size: 14px;
+                    color: var(--success);
+                    font-weight: 600;
+                }
+                
+                @media (max-width: 992px) {
+                    .job-content-grid {
+                        grid-template-columns: 1fr;
+                    }
+                    .job-header-content {
+                        flex-direction: column;
+                    }
+                    .job-header-actions {
+                        text-align: left;
+                        width: 100%;
+                    }
+                }
+                
+                @media (max-width: 768px) {
+                    .job-meta-info {
+                        flex-direction: column;
+                        gap: 15px;
+                    }
+                    .company-stats {
+                        grid-template-columns: 1fr;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Load job data from URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = urlParams.get('id');
+
+            if (jobId) {
+                const job = dashboardData.jobs.find(j => j.id === parseInt(jobId));
+                if (job) {
+                    // Populate job details
+                    document.getElementById('job-title').textContent = job.title;
+                    document.getElementById('job-company').textContent = job.company;
+                    document.getElementById('job-location').textContent = job.location;
+                    document.getElementById('job-salary').textContent = job.salary;
+                    document.getElementById('job-type').textContent = job.type;
+                    document.getElementById('job-description').textContent = job.description || 'No description available.';
+                    document.getElementById('job-requirements').innerHTML = job.requirements ?
+                        job.requirements.map(req => `<li>${req}</li>`).join('') :
+                        '<li>No specific requirements listed.</li>';
+
+                    // Set company logo initial
+                    const logoInitial = job.company.charAt(0).toUpperCase();
+                    document.getElementById('company-logo').textContent = logoInitial;
+
+                    // Set job as saved if it's in saved jobs
+                    if (job.saved) {
+                        jobSaved = true;
+                        const btn = document.getElementById('save-job-btn');
+                        btn.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+                        btn.classList.remove('btn-secondary');
+                        btn.classList.add('btn-success');
+                    }
+
+                    // Set page title
+                    document.title = `JOB WISE - ${job.title} at ${job.company}`;
+                } else {
+                    // Job not found
+                    showNotification('error', 'Job Not Found', 'The requested job could not be found.');
+                    document.getElementById('job-details-content').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Job Not Found</h3>
+                            <p>The job you're looking for doesn't exist or has been removed.</p>
+                            <a href="search_jobs.html" class="btn btn-primary">Search Jobs</a>
+                        </div>
+                    `;
+                }
+            } else {
+                // No job ID provided
+                showNotification('error', 'Invalid URL', 'No job ID provided in the URL.');
+                document.getElementById('job-details-content').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Invalid URL</h3>
+                        <p>Please use a valid job link to view job details.</p>
+                        <a href="search_jobs.html" class="btn btn-primary">Search Jobs</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

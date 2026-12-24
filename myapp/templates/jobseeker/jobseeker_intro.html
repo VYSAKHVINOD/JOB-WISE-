@@ -1,0 +1,1125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobWise Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Core Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GLTF Loader -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <!-- GSAP Core & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        /* ── BASE STYLES ── */
+        :root {
+            --px: #2563eb;
+            /* Primary Tech Blue */
+            --sx: #8b5cf6;
+            /* Secondary Nebula Purple */
+            --bg: #05050a;
+            /* Deep Void Black */
+            --t: #f8fafc;
+            /* Clean Text */
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--t);
+            overflow-x: hidden;
+            /* Provide total scroll distance = 5 viewports */
+            height: 500vh;
+            cursor: none;
+            /* Hide default cursor */
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor-dot,
+        #cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+            /* Let clicks pass through */
+            mix-blend-mode: exclusion;
+            /* Makes colors pop against dark/light backgrounds like Antigravity */
+        }
+
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--px);
+            animation: cursorColor 6s infinite alternate;
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--sx);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            /* Hover effects */
+            animation: cursorBorderColor 6s infinite alternate-reverse;
+        }
+
+        @keyframes cursorColor {
+            0% {
+                background-color: #22d3ee;
+            }
+
+            /* Cyan */
+            50% {
+                background-color: #8b5cf6;
+            }
+
+            /* Purple */
+            100% {
+                background-color: #2563eb;
+            }
+
+            /* Blue */
+        }
+
+        @keyframes cursorBorderColor {
+            0% {
+                border-color: #22d3ee;
+            }
+
+            50% {
+                border-color: #8b5cf6;
+            }
+
+            100% {
+                border-color: #2563eb;
+            }
+        }
+
+        /* Custom scrollbar to guide the user */
+        ::-webkit-scrollbar {
+            width: 6px;
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        /* ── WEBGL CANVAS ── */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            outline: none;
+            pointer-events: none;
+            /* Let clicks pass to HTML */
+        }
+
+        /* ── HTML OVERLAY CONTAINERS ── */
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            /* Only allow clicks on specific elements */
+        }
+
+        /* --- PART 1: THE SPLIT-SCREEN START UI --- */
+        #start-ui {
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            padding: 4rem;
+        }
+
+        .start-left {
+            flex: 1;
+            /* Space for Astronaut */
+        }
+
+        .start-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .brand-title {
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .stat-item {
+            margin-bottom: 2rem;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-val {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--px);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-lbl {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* --- LUSION TYPOGRAPHY REVEAL --- */
+        #lusion-type-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            opacity: 0;
+            /* Container hides all text initially */
+            /* Behind astronaut WebGL layer but above background */
+        }
+
+        .lusion-line {
+            display: flex;
+            gap: 20px;
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .lusion-word {
+            display: inline-block;
+            /* Explicitly removed CSS transition to prevent GSAP scrub lag */
+        }
+
+        .scroll-arrow {
+            width: 24px;
+            height: 24px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(45deg);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0) rotate(45deg);
+            }
+
+            40% {
+                transform: translateY(-10px) rotate(45deg);
+            }
+
+            60% {
+                transform: translateY(-5px) rotate(45deg);
+            }
+        }
+
+        /* --- THE DIMENSION FLASH (Layer 3 Exit) --- */
+        #white-flash {
+            position: fixed;
+            inset: 0;
+            background-color: #ffffff;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- PART 3: THE FINAL BREAKOUT DASHBOARD --- */
+        #end-ui {
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            background-color: transparent;
+            /* Overlays on top of the rendered 3D scene */
+            opacity: 0;
+            /* Hidden initially */
+            pointer-events: none;
+            /* Ignore clicks until active */
+        }
+
+        /* ── Removed SVG Astronaut styles ── */
+
+        .dash-header {
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            color: #0f172a;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .dash-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .dash-user {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dash-body {
+            flex: 1;
+            padding: 4rem;
+            display: flex;
+            gap: 4rem;
+        }
+
+        /* Left side for features */
+        .dash-features-col {
+            flex: 1;
+            padding-top: 2rem;
+            max-width: 600px;
+        }
+
+        .dash-title {
+            font-size: clamp(3rem, 4vw, 4rem);
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .dash-sub {
+            font-size: 1.2rem;
+            color: #475569;
+            margin-bottom: 4rem;
+        }
+
+        /* The Fly-in Feature Cards */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .f-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            /* Transform for GSAP fly-in */
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+
+        .f-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .f-card h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.2rem;
+        }
+
+        .f-card p {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.3;
+        }
+
+        /* Specifically requested icons */
+        .ic-msg {
+            background: #e0e7ff;
+            color: #4f46e5;
+        }
+
+        .ic-apply {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .ic-res {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .ic-trk {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .ic-soc {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .dash-footer {
+            margin-top: 3rem;
+            pointer-events: auto;
+        }
+
+        .btn-launch {
+            background: #0f172a;
+            color: #fff;
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .btn-launch:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Right side space for the 3D Astronaut to land visually */
+        .dash-hero-col {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Landing Pad Target for SVG */
+        #landing-pad {
+            width: 400px;
+            height: 500px;
+            /* border: 1px dashed rgba(0,0,0,0.1); */
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CUSTOM CURSOR -->
+    <div id="cursor-outline"></div>
+    <div id="cursor-dot"></div>
+
+    <!-- WEBGL RENDER TARGET -->
+    <canvas id="webgl-canvas"></canvas>
+    <!-- THE ASTRONAUT - Using pure WebGL High-Fidelity 3D Shapes -->
+
+    <!-- PART 1: START UI -->
+    <div class="ui-layer" id="start-ui">
+        <div class="start-left">
+            <!-- Astronaut is rendered behind this space digitally -->
+        </div>
+        <div class="start-right">
+            <div class="stats-card">
+                <h1 class="brand-title">JobWise</h1>
+                <div class="stat-item">
+                    <div class="stat-val">{{ total_users }}</div>
+                    <div class="stat-lbl">Current Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">{{ total_companies }}</div>
+                    <div class="stat-lbl">Partner Companies</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">{{ total_jobs }}</div>
+                    <div class="stat-lbl">Available Jobs</div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-hint html-scroll-hint">
+            <span>Scroll to Begin your Journey</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </div>
+
+    <!-- MAIN LUSION TEXT LAYER -->
+    <div id="lusion-type-container">
+        <div class="lusion-line">
+            <span class="lusion-word" id="t-step">STEP</span>
+            <span class="lusion-word" id="t-into">INTO</span>
+            <span class="lusion-word" id="t-the">THE</span>
+            <span class="lusion-word" id="t-new">NEW</span>
+            <span class="lusion-word" id="t-world">WORLD</span>
+        </div>
+        <div class="lusion-line">
+            <span class="lusion-word" id="t-where">WHERE</span>
+            <span class="lusion-word" id="t-you">YOU</span>
+            <span class="lusion-word" id="t-can">CAN</span>
+            <span class="lusion-word" id="t-find">FIND</span>
+        </div>
+        <div class="lusion-line">
+            <span class="lusion-word" id="t-your">YOUR</span>
+            <span class="lusion-word" id="t-dream">DREAM</span>
+            <span class="lusion-word" id="t-job">JOB</span>
+        </div>
+    </div>
+
+    <!-- FLASH TRANSITION LAYER -->
+    <div id="white-flash"></div>
+
+    <!-- PART 3: END UI DASHBOARD -->
+    <div class="ui-layer" id="end-ui">
+        <div class="dash-header">
+            <div class="dash-logo">JobWise Portal</div>
+            <div class="dash-user">Welcome, {{ user_name }} <div
+                    style="width:32px;height:32px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;">
+                    {{ user_name|slice:":1"|upper }}</div>
+            </div>
+        </div>
+        <div class="dash-body">
+            <div class="dash-features-col">
+                <h1 class="dash-title">Platform <span>Ready</span>.</h1>
+                <p class="dash-sub">You have successfully navigated the portal. Securely connected.</p>
+
+                <div class="feat-grid">
+                    <div class="f-card f-anim">
+                        <div class="f-icon ic-msg">💬</div>
+                        <div>
+                            <h4>Message Center</h4>
+                            <p>Directly chat with employers.</p>
+                        </div>
+                    </div>
+                    <div class="f-card f-anim">
+                        <div class="f-icon ic-apply">✓</div>
+                        <div>
+                            <h4>Easy Apply</h4>
+                            <p>One-click global submissions.</p>
+                        </div>
+                    </div>
+                    <div class="f-card f-anim">
+                        <div class="f-icon ic-res">📄</div>
+                        <div>
+                            <h4>Resume Builder</h4>
+                            <p>Auto-generate ATS templates.</p>
+                        </div>
+                    </div>
+                    <div class="f-card f-anim">
+                        <div class="f-icon ic-trk">📊</div>
+                        <div>
+                            <h4>Application Tracker</h4>
+                            <p>Real-time pipeline monitoring.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-footer">
+                    <!-- Get Started Button routing to jobseeker dashboard -->
+                    <a href="{% url 'user_dashboard' %}" class="btn-launch">
+                        Get Started →
+                    </a>
+                </div>
+            </div>
+            <div class="dash-hero-col">
+                <!-- Target landing pad for the SVG Astronaut -->
+                <div id="landing-pad" style="position: relative; width: 100%; height: 100%;">
+                    <div id="astro-speech"
+                        style="position:absolute; top: 22%; left: -2%; opacity: 0; background: white; color: #0f172a; padding: 15px 30px; border-radius: 30px; border-bottom-right-radius: 5px; font-weight: 800; font-size: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); pointer-events: none; transform: translateY(20px);">
+                        Hi there! 👋
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CUSTOM CURSOR LOGIC (GSAP quickTo)
+        // ==========================================
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        // GSAP quickTo is optimized for high-frequency updates like mouse movements
+        const xToDot = gsap.quickTo(cursorDot, "x", { duration: 0.1, ease: "power3" });
+        const yToDot = gsap.quickTo(cursorDot, "y", { duration: 0.1, ease: "power3" });
+
+        // Outline trails slightly behind
+        const xToOutline = gsap.quickTo(cursorOutline, "x", { duration: 0.8, ease: "power3", delay: 0.05 });
+        const yToOutline = gsap.quickTo(cursorOutline, "y", { duration: 0.8, ease: "power3", delay: 0.05 });
+
+        window.addEventListener("mousemove", (e) => {
+            xToDot(e.clientX);
+            yToDot(e.clientY);
+            xToOutline(e.clientX);
+            yToOutline(e.clientY);
+        });
+
+        // Hover effect for interactive elements
+        const interactiveElements = document.querySelectorAll('a, button, .f-card');
+        interactiveElements.forEach((el) => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // ==========================================
+        // 3D SCENE SETUP (Three.js)
+        // ==========================================
+        const canvas = document.querySelector('#webgl-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const scene = new THREE.Scene();
+        // Set base void color
+        scene.fog = new THREE.FogExp2(0x05050a, 0.001);
+
+        // Camera Setup for Cinematic Flight
+        // We start at Z=100. The astronaut will be at Z=0.
+        // Moving the camera towards negative Z flies us forward through the scene.
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.set(0, 0, 100);
+
+        // Lighting (Cinematic Rim Lighting)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const rimLight = new THREE.DirectionalLight(0x22d3ee, 5); // Cyan rim light
+        rimLight.position.set(-10, 10, -5);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0x8b5cf6, 3); // Purple fill
+        fillLight.position.set(10, 0, 10);
+        scene.add(fillLight);
+
+        // ==========================================
+        // 0. PROCEDURAL MOON BACKGROUND
+        // ==========================================
+        const moonGroup = new THREE.Group();
+        // Give it the authentic photographic moon look
+        const textureLoader = new THREE.TextureLoader();
+        const moonMat = new THREE.MeshStandardMaterial({
+            map: textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/moon_1024.jpg'),
+            roughness: 1.0, // Moon is very rough, no specular highlighting
+            metalness: 0.1
+        });
+        const moonGeo = new THREE.SphereGeometry(250, 64, 64);
+        const moon = new THREE.Mesh(moonGeo, moonMat);
+        // Positioned far behind the astronaut, stationary so camera dollies over it into space
+        moon.position.set(0, -350, -800);
+        moonGroup.add(moon);
+
+        // Atmosphere / Outer Halo (Faint white since Moon has no thick atmosphere)
+        const atmosMat = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.05,
+            blending: THREE.AdditiveBlending,
+            side: THREE.BackSide
+        });
+        const atmos = new THREE.Mesh(new THREE.SphereGeometry(255, 64, 64), atmosMat);
+        atmos.position.copy(moon.position);
+        moonGroup.add(atmos);
+
+        scene.add(moonGroup);
+
+        // ==========================================
+        // 0.5 SOLAR SYSTEM PLANETS 
+        // ==========================================
+        const planetsGroup = new THREE.Group();
+
+        // Jupiter
+        const jupMat = new THREE.MeshStandardMaterial({
+            map: textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/jupiter.jpg'),
+            roughness: 0.8
+        });
+        const jupiter = new THREE.Mesh(new THREE.SphereGeometry(180, 64, 64), jupMat);
+        jupiter.position.set(-400, 100, -1000);
+        planetsGroup.add(jupiter);
+
+        // Saturn
+        const satMat = new THREE.MeshStandardMaterial({
+            map: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-water.png'), // Makeshift gas giant surface
+            color: 0xddcca0, // Tint to look like Saturn's pale yellow
+            roughness: 0.9,
+            metalness: 0.1
+        });
+        const saturn = new THREE.Mesh(new THREE.SphereGeometry(140, 64, 64), satMat);
+        saturn.position.set(500, -200, -1800);
+        // Professional Ring using basic blending
+        const ringGeo = new THREE.RingGeometry(180, 280, 64);
+        const ringMat = new THREE.MeshStandardMaterial({
+            map: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-water.png'),
+            color: 0xcca677,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.8,
+            roughness: 0.9
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2.2;
+        saturn.add(ring);
+        planetsGroup.add(saturn);
+
+        // Neptune
+        const nepMat = new THREE.MeshStandardMaterial({
+            map: textureLoader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'), // Clouds map for swirling gas storm look
+            color: 0x274687, // Deep blue tint over the clouds map
+            roughness: 0.5,
+            metalness: 0.2
+        });
+        const neptune = new THREE.Mesh(new THREE.SphereGeometry(120, 64, 64), nepMat);
+        neptune.position.set(-300, 300, -2600);
+        planetsGroup.add(neptune);
+
+        scene.add(planetsGroup);
+
+        // ==========================================
+        // ORIGINAL ASTRONAUT GLB MODEL (Google Model Viewer)
+        // ==========================================
+        const astronautGroup = new THREE.Group();
+        astronautGroup.position.set(0, -10, 0); // Center instead of left to match reference
+        scene.add(astronautGroup);
+
+        let mixer;
+
+        const loader = new THREE.GLTFLoader();
+        // Load the highly realistic, animated astronaut model famously used in Google 3D demos
+        loader.load(
+            'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+            function (gltf) {
+                const model = gltf.scene;
+
+                // Scale model to make it larger and more prominent
+                model.scale.set(18, 18, 18);
+
+                // Enhance glossiness of the space suit materials
+                // Enhance glossiness of the space suit materials & prevent culling
+                model.traverse((child) => {
+                    if (child.isMesh) {
+                        if (child.material) {
+                            child.material.envMapIntensity = 2.0;
+                        }
+                        // Disable frustum culling to prevent the large scaled model from disappearing during camera moves
+                        child.frustumCulled = false;
+                    }
+                });
+
+                astronautGroup.add(model);
+
+                // Setup native embedded animations (Wave) but pause until landing
+                if (gltf.animations && gltf.animations.length > 0) {
+                    mixer = new THREE.AnimationMixer(model);
+                    // Try to find an animation named 'wave', else fallback to the first one
+                    const clip = gltf.animations.find(a => a.name.toLowerCase().includes('wave')) || gltf.animations[0];
+                    const action = mixer.clipAction(clip);
+                    action.setLoop(THREE.LoopRepeat);
+                    action.play();
+                    // Pause the animation so it holds the first frame while flying
+                    mixer.timeScale = 0;
+                    window.astroMixer = mixer; // Save globally to start playing later
+                }
+
+                // Force GSAP to recalculate the timeline positions now that the massive model has loaded
+                if (typeof ScrollTrigger !== 'undefined') {
+                    ScrollTrigger.refresh();
+                }
+            },
+            undefined,
+            function (error) {
+                console.error('Error loading Astronaut GLB:', error);
+            }
+        );
+
+        // ==========================================
+        // VORTEX / WIREFRAME Grid (Lusion Tech Tunnel)
+        // Replicating the intersecting matrix/cubes from screenshots
+        // ==========================================
+        const lineCount = 3000;
+        const lineGeo = new THREE.BufferGeometry();
+        const linePos = new Float32Array(lineCount * 3);
+
+        // Generate intersecting line segments deep down Z axis
+        for (let i = 0; i < lineCount * 3; i += 3) {
+            // Create a square tunnel shape
+            const size = 30 + Math.random() * 80;
+            const isX = Math.random() > 0.5;
+
+            if (isX) {
+                linePos[i] = (Math.random() - 0.5) * 200; // x spread
+                linePos[i + 1] = Math.random() > 0.5 ? size : -size; // y boundaries
+            } else {
+                linePos[i] = Math.random() > 0.5 ? size : -size; // x boundaries
+                linePos[i + 1] = (Math.random() - 0.5) * 200; // y spread
+            }
+
+            // Deep Z spread for the tunnel tunnel
+            linePos[i + 2] = 100 - Math.random() * 4000;
+        }
+
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+
+        const lineMat = new THREE.PointsMaterial({
+            color: 0xffffff,
+            size: 2,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particleSystem = new THREE.Points(lineGeo, lineMat);
+        scene.add(particleSystem);
+
+        // ==========================================
+        // METEOR SHOWER (Fast moving lines)
+        // ==========================================
+        const meteorCount = 1000;
+        const meteorGeo = new THREE.BufferGeometry();
+        const meteorPos = new Float32Array(meteorCount * 3);
+        const meteorVel = [];
+
+        for (let i = 0; i < meteorCount * 3; i += 3) {
+            meteorPos[i] = (Math.random() - 0.5) * 1000;     // X spread
+            meteorPos[i + 1] = (Math.random() - 0.5) * 1000; // Y spread
+            meteorPos[i + 2] = 100 - Math.random() * 4000;   // Z spread down tunnel
+            meteorVel.push(5 + Math.random() * 15);          // Speed of meteor
+        }
+        meteorGeo.setAttribute('position', new THREE.BufferAttribute(meteorPos, 3));
+        const meteorMat = new THREE.LineBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.6
+        });
+        const meteors = new THREE.Points(meteorGeo, meteorMat); // Using points rendered as streaks via velocity
+        scene.add(meteors);
+
+        // ==========================================
+        // THE LANDING PLATFORM (Phase 3 Destination)
+        // ==========================================
+        // A sleek floor that appears at the end when the Dashboard opens
+        const platGeo = new THREE.BoxGeometry(60, 2, 40);
+        const platMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+        const platform = new THREE.Mesh(platGeo, platMat);
+        // Final destination Z is approx -3200 (deep in the tunnel space)
+        platform.position.set(15, -15, -3150);
+        scene.add(platform);
+
+        // ==========================================
+        // RENDER LOOP & IDLE ANIMATIONS
+        // ==========================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            // Native GLTF Animation update
+            if (mixer) {
+                mixer.update(delta);
+            }
+
+            // Idle organic 3D floating 
+            astronautGroup.position.y += Math.sin(time * 2) * 0.03;
+            astronautGroup.rotation.y = Math.sin(time * 0.5) * 0.1;
+
+            // Continual rotation of the matrix wireframe tunnel
+            particleSystem.rotation.z += 0.001;
+
+            // Rotate planets slowly
+            planetsGroup.children.forEach(planet => {
+                planet.rotation.y += 0.002;
+            });
+
+            // Meteor Shower Movement
+            const positions = meteors.geometry.attributes.position.array;
+            for (let i = 0; i < meteorCount; i++) {
+                positions[i * 3 + 2] += meteorVel[i]; // Move positive Z (towards camera)
+                if (positions[i * 3 + 2] > 200) {
+                    // Reset deep back into the tunnel when passing camera
+                    positions[i * 3 + 2] = -4000;
+                    positions[i * 3] = (Math.random() - 0.5) * 1000;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 1000;
+                }
+            }
+            meteors.geometry.attributes.position.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resizing
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+
+        // ==========================================
+        // GSAP SCROLLTRIGGER SEQUENCE
+        // ==========================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Utility object to hold tweenable ThreeJS properties
+        const tlData = {
+            fogColor: new THREE.Color(0x05050a),    // Dark Void
+            particleColor: new THREE.Color(0xffffff) // White streams
+        };
+
+        // Create a master timeline locked to the scroll
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: document.body, // Use body to track full scroll reliably
+                start: "top top",
+                end: "bottom bottom", // Ties animation length to the 500vh body height
+                scrub: 1 // Smooth 1-second scrub lag for cinematic feel
+            }
+        });
+        /* 
+          SEQUENCE MAP:
+          0% - 10%: Start UI fades out. Camera begins dolly towards Astronaut.
+          10% - 40%: The Long Dollying. Camera passes through the Astronaut chest into Layer 1 (Void).
+          40% - 70%: Dimension Shift. Fog and Particles shift to Layer 2 (Blue/Purple Nebula).
+          70% - 80%: White-out flash. Camera arrives at final destination Z coordinate.
+          80% - 100%: Breakout. Astronaut "lands" on platform. Features fly into Web UI.
+        */
+
+        // Helper to calculate landing position for SVG from viewport left to dashboard flex container
+        function getLandingOffset() {
+            const pad = document.getElementById('landing-pad');
+            const padRect = pad.getBoundingClientRect();
+            const screenW = window.innerWidth;
+            const screenH = window.innerHeight;
+            // Calculate specific translation distance needed from initial left:30%, top:50%
+            const startX = screenW * 0.3; // left: 30%
+            const startY = screenH * 0.5; // top: 50%
+
+            const targetX = padRect.left + (padRect.width / 2);
+            const targetY = padRect.top + (padRect.height / 2);
+
+            return { x: targetX - startX, y: targetY - startY };
+        }
+
+        // 1. Start UI fade out
+        tl.to('#start-ui', { opacity: 0, duration: 0.1 }, 0); // Finish fading out by 0.1
+
+        // 1.5 Fade Typography CONTAINER IN right as Start UI finishes fading OUT
+        // Giving the user time to read before they scatter
+        tl.to('#lusion-type-container', { opacity: 1, duration: 0.1 }, 0.1);
+
+        // 2. Camera Dollying
+        tl.to(camera.position, {
+            z: -3100,
+            ease: "power2.inOut",
+            duration: 1
+        }, 0);
+
+        // 2a. Astronaut leading the camera flight
+        // We push the astronaut down the tunnel just ahead of the camera so it looks like we are following it
+        tl.to(astronautGroup.position, {
+            z: -3000,
+            y: 30, // Floats up and down slightly during flight
+            ease: "power2.inOut",
+            duration: 1
+        }, 0);
+
+        // Give astronaut a slow cinematic barrel roll and banking movement as it flies
+        tl.to(astronautGroup.rotation, {
+            z: Math.PI / 4, // Bank right
+            y: -Math.PI / 8,
+            ease: "sine.inOut",
+            duration: 0.5,
+            yoyo: true,
+            repeat: 1
+        }, 0);
+
+        // 2b. Lusion Typography Scatter
+        // First explicitly lock the text to its center position at start of timeline
+        tl.set('.lusion-word', { x: 0, y: 0, z: 0, opacity: 1 }, 0);
+
+        // Spread the words apart relative to their center slowly in outer space
+        // Starting at 0.3 means it stays clearly visible for a moment after fading in at 0.1
+        // Increasing duration to 0.7 makes the scatter slower and more majestic
+        // Using ease "none" prevents GSAP from adding non-linear curves that make reverse scrubbing feel broken
+        tl.to('#t-step', { x: -400, y: -200, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-into', { x: -150, y: -300, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-the', { y: -400, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-new', { x: 150, y: -300, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-world', { x: 400, y: -200, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+
+        tl.to('#t-where', { x: -500, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-you', { x: -250, y: -150, z: 100, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-can', { x: 250, y: -150, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-find', { x: 500, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+
+        tl.to('#t-your', { x: -300, y: 300, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-dream', { y: 400, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+        tl.to('#t-job', { x: 300, y: 300, opacity: 0, duration: 0.7, ease: "none" }, 0.3);
+
+        // Mid-jump reset: Secretly warp the Astronaut to the end of the tunnel (Z: -3150)
+        // Set scale small, then fly it into final position (X: 18) for dashboard landing
+        tl.set(astronautGroup.position, {
+            x: 50, // Far right offscreen
+            y: 20, // High above
+            z: -3150
+        }, 0.7);
+
+        tl.set(astronautGroup.rotation, { x: 0, y: 0, z: 0 }, 0.7);
+
+        // 3. Multi-Dimension Shift (Color & Environment Tweens)
+        // At 0.4 (40% scroll), shift Layer 1 (Dark) to Layer 2 (Nebula)
+        tl.to(tlData.fogColor, {
+            r: 0.1, g: 0.0, b: 0.3, // Deep Purple
+            duration: 0.3,
+            onUpdate: () => scene.fog.color.copy(tlData.fogColor)
+        }, 0.4);
+
+        tl.to(tlData.particleColor, {
+            r: 0.13, g: 0.82, b: 0.93, // Cyan/Blue particles
+            duration: 0.3,
+            onUpdate: () => lineMat.color.copy(tlData.particleColor)
+        }, 0.4);
+
+        // Increase fog density slightly to feel immersed in nebula
+        tl.to(scene.fog, { density: 0.005, duration: 0.3 }, 0.4);
+
+        // 4. The Exit Portal / White-Out Flash
+        tl.to('#white-flash', { opacity: 1, duration: 0.1 }, 0.7);
+
+        // Immediately after flash peaks, change environment to bright/clean Phase 3
+        tl.to(tlData.fogColor, {
+            r: 1, g: 1, b: 1, // White/Clean Space
+            duration: 0.05,
+            onUpdate: () => {
+                scene.fog.color.copy(tlData.fogColor);
+                scene.background = tlData.fogColor; // Actually set a solid background for the dashboard
+            }
+        }, 0.75);
+
+        // Turn off WebGL particles and restore visibility
+        tl.to(lineMat, { opacity: 0, duration: 0.05 }, 0.75);
+        tl.to('#white-flash', { opacity: 0, duration: 0.1 }, 0.85);
+
+        // 5. The Breakout (Dashboard Reveal)
+        tl.set('#end-ui', { opacity: 1, pointerEvents: 'auto' }, 0.8);
+
+        // Physically land the 3D Astronaut onto the dashboard target area
+        tl.to(astronautGroup.position, {
+            x: 25,   // Aligns perfectly right of the 2x2 grid
+            y: -25,  // Sits on dashboard horizon (adjusted for larger size)
+            z: -3150,
+            ease: "back.out(1.2)",
+            duration: 0.2,
+            onComplete: () => {
+                // Resume the wave animation when landing
+                if (window.astroMixer) {
+                    window.astroMixer.timeScale = 1.5; // Play the wave animation a bit faster!
+                }
+            }
+        }, 0.85);
+
+        // Fly in the specific feature cards sequentially
+        tl.to('.f-anim', {
+            opacity: 1,
+            x: 0,
+            stagger: 0.05,
+            ease: "back.out(1.5)",
+            duration: 0.2
+        }, 0.85);
+
+        // Show speech bubble "Hi!" after astronaut lands
+        tl.to('#astro-speech', {
+            opacity: 1,
+            y: 0,
+            ease: "back.out(1.5)",
+            duration: 0.3
+        }, 0.95);
+
+    </script>
+</body>
+
+</html>

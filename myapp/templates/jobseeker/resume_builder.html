@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume Builder - JOB WISE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #181818;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #333;
+            --primary-color: #3b82f6;
+
+            /* DYNAMIC RESUME VARIABLES */
+            --res-theme: {{ resume.theme_color|default:'#3b82f6' }};
+            --res-bg: #ffffff;
+            --res-text: #000000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); height: 100vh; display: flex; overflow: hidden; }
+
+        /* --- LEFT SIDE: FORM WIZARD --- */
+        .form-panel { width: 45%; padding: 30px; overflow-y: auto; border-right: 1px solid var(--border-color); background: var(--bg-card); }
+        .form-panel::-webkit-scrollbar { width: 6px; }
+        .form-panel::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+        /* --- RIGHT SIDE: LIVE PREVIEW --- */
+        .preview-panel { width: 55%; background: #555; padding: 40px; display: flex; justify-content: center; overflow-y: auto; position: relative; }
+
+        /* NAVIGATION */
+        .steps-nav { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 5px; }
+        .step-btn { background: #252525; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 15px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: none; }
+        .step-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        /* FORMS */
+        .form-section { display: none; animation: fadeIn 0.3s ease; }
+        .form-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; color: var(--text-muted); margin-bottom: 5px; font-size: 13px; }
+        .form-input { width: 100%; padding: 10px; background: #0f0f0f; border: 1px solid var(--border-color); border-radius: 8px; color: white; outline: none; }
+        .form-input:focus { border-color: var(--primary-color); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-primary { background: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+        .added-item { background: #222; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+
+        /* --- RESUME PREVIEW PAGE (A4 Size) --- */
+        #resume-preview {
+            width: 210mm;
+            min-height: 297mm;
+            background: var(--res-bg);
+            color: var(--res-text);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transform-origin: top center;
+            overflow: hidden;
+        }
+
+        /* --- TEMPLATE 1: SIMPLE (Classic Stacked) --- */
+        .template-simple { padding: 40px; }
+        .template-simple .res-header { border-bottom: 2px solid var(--res-theme); padding-bottom: 15px; margin-bottom: 20px; text-align: center; }
+        .template-simple .res-name { font-size: 32px; font-weight: bold; text-transform: uppercase; color: var(--res-theme); }
+        .template-simple .res-contact { font-size: 12px; color: #555; margin-top: 5px; }
+        .template-simple .res-section-title { font-size: 16px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #ccc; margin: 20px 0 10px 0; padding-bottom: 3px; color: #333; }
+
+        /* --- TEMPLATE 2: PROFESSIONAL (Left Sidebar) --- */
+        .template-professional { display: grid; grid-template-columns: 30% 70%; height: 100%; min-height: 297mm; }
+        .template-professional .res-sidebar { background: #f4f4f4; padding: 30px 20px; border-right: 2px solid var(--res-theme); }
+        .template-professional .res-main { padding: 30px; }
+        .template-professional .res-name { font-size: 28px; font-weight: 800; color: var(--res-theme); line-height: 1.2; margin-bottom: 10px; }
+        .template-professional .res-section-title { font-size: 14px; font-weight: bold; text-transform: uppercase; color: var(--res-theme); border-bottom: 2px solid #ddd; margin: 20px 0 10px 0; padding-bottom: 5px; }
+        .template-professional .res-contact { font-size: 11px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 5px; }
+
+        /* --- TEMPLATE 3: MODERN (Header Block) --- */
+        .template-modern { padding: 0; }
+        .template-modern .res-header { background: var(--res-theme); padding: 30px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .template-modern .res-name { font-size: 36px; font-weight: bold; margin: 0; color: white !important; }
+        .template-modern .res-contact { color: rgba(255,255,255,0.9); font-size: 12px; text-align: right; }
+        .template-modern .res-body { padding: 30px; display: grid; grid-template-columns: 65% 35%; gap: 30px; }
+        .template-modern .res-section-title { font-size: 18px; font-weight: bold; color: var(--res-theme); margin-bottom: 15px; border-left: 4px solid var(--res-theme); padding-left: 10px; }
+
+        /* Common Item Styles */
+        .res-item { margin-bottom: 12px; }
+        .res-item-title { font-weight: bold; font-size: 14px; }
+        .res-item-sub { font-size: 12px; color: #666; font-style: italic; margin-bottom: 2px; }
+        .res-desc { font-size: 12px; line-height: 1.5; color: #333; }
+        .res-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+        .res-skill-badge { background: #eee; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="form-panel">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+            <a href="{% url 'user_dashboard' %}" style="color:var(--text-muted); text-decoration:none;"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <h2 style="margin:0;">Resume Builder</h2>
+        </div>
+
+        <div class="steps-nav">
+            <a href="?id={{ resume.id }}&step=1" class="step-btn {% if active_step == '1' %}active{% endif %}">1. Personal</a>
+            <a href="?id={{ resume.id }}&step=3" class="step-btn {% if active_step == '3' %}active{% endif %}">2. Education</a>
+            <a href="?id={{ resume.id }}&step=4" class="step-btn {% if active_step == '4' %}active{% endif %}">3. Skills</a>
+            <a href="?id={{ resume.id }}&step=5" class="step-btn {% if active_step == '5' %}active{% endif %}">4. Experience</a>
+            <a href="?id={{ resume.id }}&step=6" class="step-btn {% if active_step == '6' %}active{% endif %}">5. Projects</a>
+            <a href="?id={{ resume.id }}&step=8" class="step-btn {% if active_step == '8' %}active{% endif %}">6. Design & PDF</a>
+        </div>
+
+        <div class="form-section {% if active_step == '1' %}active{% endif %}">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %} <input type="hidden" name="action" value="save_personal">
+                <div class="row">
+                    <div class="form-group"><label>Full Name</label><input type="text" name="full_name" class="form-input" value="{{ resume.full_name }}" oninput="updatePreview('name', this.value)"></div>
+                    <div class="form-group"><label>Job Role (Title)</label><input type="text" name="resume_title" class="form-input" value="{{ resume.title }}" oninput="updatePreview('role', this.value)"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Profile Image (Optional)</label>
+                    {% if resume.profile_image %}
+                        <img src="{{ resume.profile_image.url }}" style="width:50px; height:50px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+                    {% endif %}
+                    <input type="file" name="profile_image" class="form-input" accept="image/*">
+                </div>
+
+                <div class="row">
+                    <div class="form-group"><label>Email</label><input type="email" name="email" class="form-input" value="{{ resume.email }}" oninput="updatePreview('email', this.value)"></div>
+                    <div class="form-group"><label>Phone</label><input type="text" name="phone" class="form-input" value="{{ resume.phone }}" oninput="updatePreview('phone', this.value)"></div>
+                </div>
+                <div class="form-group"><label>Location</label><input type="text" name="location" class="form-input" value="{{ resume.location }}" oninput="updatePreview('loc', this.value)"></div>
+                <div class="form-group"><label>Profile Summary</label><textarea name="summary" class="form-input" rows="4" oninput="updatePreview('summary', this.value)">{{ resume.summary }}</textarea></div>
+                <div class="form-group"><label>LinkedIn URL</label><input type="url" name="linkedin_url" class="form-input" value="{{ resume.linkedin_url }}"></div>
+                <button type="submit" class="btn-primary">Save & Next</button>
+            </form>
+        </div>
+
+        <div class="form-section {% if active_step == '3' %}active{% endif %}">
+            {% for edu in educations %}
+            <div class="added-item">
+                <div><b>{{ edu.degree }}</b><br><small>{{ edu.institution }}</small></div>
+                <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="delete_education"><input type="hidden" name="item_id" value="{{ edu.id }}"><button class="btn-delete"><i class="fas fa-trash"></i></button></form>
+            </div>
+            {% endfor %}
+            <form method="POST" style="margin-top:20px; border:1px solid #333; padding:15px; border-radius:10px;">
+                {% csrf_token %}<input type="hidden" name="action" value="add_education">
+                <div class="form-group"><label>Degree</label><input type="text" name="degree" class="form-input" required></div>
+                <div class="form-group"><label>Institution</label><input type="text" name="institution" class="form-input" required></div>
+                <div class="row"><div class="form-group"><label>Year</label><input type="text" name="passing_year" class="form-input"></div><div class="form-group"><label>CGPA</label><input type="text" name="percentage_cgpa" class="form-input"></div></div>
+                <button type="submit" class="btn-primary">Add Education</button>
+            </form>
+            <a href="?id={{ resume.id }}&step=4" class="btn-primary" style="display:block; text-align:center; text-decoration:none; background:#222; margin-top:10px;">Next</a>
+        </div>
+
+        <div class="form-section {% if active_step == '4' %}active{% endif %}">
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:15px;">
+                {% for skill in skills %}<span style="background:#333; padding:5px 10px; border-radius:15px; font-size:12px;">{{ skill.name }} <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="delete_skill"><input type="hidden" name="item_id" value="{{ skill.id }}"><button style="background:none; border:none; color:red; cursor:pointer;">&times;</button></form></span>{% endfor %}
+            </div>
+            <form method="POST">
+                {% csrf_token %}<input type="hidden" name="action" value="add_skill">
+                <div class="row">
+                    <div class="form-group"><label>Skill</label><input type="text" name="skill_name" class="form-input" required></div>
+                    <div class="form-group"><label>Type</label><select name="skill_category" class="form-input"><option value="Technical">Technical</option><option value="Soft">Soft</option></select></div>
+                </div>
+                <button type="submit" class="btn-primary">Add Skill</button>
+            </form>
+            <a href="?id={{ resume.id }}&step=5" class="btn-primary" style="display:block; text-align:center; text-decoration:none; background:#222; margin-top:10px;">Next</a>
+        </div>
+
+        <div class="form-section {% if active_step == '5' %}active{% endif %}">
+            {% for exp in experiences %}
+            <div class="added-item">
+                <div><b>{{ exp.role }}</b><br><small>{{ exp.company }}</small></div>
+                <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="delete_experience"><input type="hidden" name="item_id" value="{{ exp.id }}"><button class="btn-delete"><i class="fas fa-trash"></i></button></form>
+            </div>
+            {% endfor %}
+            <form method="POST" style="margin-top:20px; border:1px solid #333; padding:15px; border-radius:10px;">
+                {% csrf_token %}<input type="hidden" name="action" value="add_experience">
+                <div class="form-group"><label>Role</label><input type="text" name="role" class="form-input" required></div>
+                <div class="form-group"><label>Company</label><input type="text" name="company" class="form-input" required></div>
+                <div class="row"><div class="form-group"><label>Start</label><input type="date" name="start_date" class="form-input" required></div><div class="form-group"><label>End</label><input type="date" name="end_date" class="form-input"></div></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-input" rows="2"></textarea></div>
+                <button type="submit" class="btn-primary">Add Experience</button>
+            </form>
+            <a href="?id={{ resume.id }}&step=6" class="btn-primary" style="display:block; text-align:center; text-decoration:none; background:#222; margin-top:10px;">Next</a>
+        </div>
+
+        <div class="form-section {% if active_step == '6' %}active{% endif %}">
+            {% for proj in projects %}
+            <div class="added-item">
+                <div><b>{{ proj.title }}</b></div>
+                <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="delete_project"><input type="hidden" name="item_id" value="{{ proj.id }}"><button class="btn-delete"><i class="fas fa-trash"></i></button></form>
+            </div>
+            {% endfor %}
+            <form method="POST" style="margin-top:20px; border:1px solid #333; padding:15px; border-radius:10px;">
+                {% csrf_token %}<input type="hidden" name="action" value="add_project">
+                <div class="form-group"><label>Title</label><input type="text" name="title" class="form-input" required></div>
+                <div class="form-group"><label>Tech Stack</label><input type="text" name="technologies" class="form-input"></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-input" rows="2"></textarea></div>
+                <button type="submit" class="btn-primary">Add Project</button>
+            </form>
+            <a href="?id={{ resume.id }}&step=8" class="btn-primary" style="display:block; text-align:center; text-decoration:none; background:#222; margin-top:10px;">Next</a>
+        </div>
+
+        <div class="form-section {% if active_step == '8' %}active{% endif %}">
+            <h3>Design Your Resume</h3>
+
+            <form method="POST">
+                {% csrf_token %}<input type="hidden" name="action" value="save_template">
+                <div class="form-group">
+                    <label>Choose Layout</label>
+                    <select name="template_style" id="templateSelector" class="form-input" onchange="changeTemplate(this.value)">
+                        <option value="simple" {% if resume.template_style == 'simple' %}selected{% endif %}>Simple & Clean</option>
+                        <option value="professional" {% if resume.template_style == 'professional' %}selected{% endif %}>Professional (Sidebar)</option>
+                        <option value="modern" {% if resume.template_style == 'modern' %}selected{% endif %}>Modern (Header Block)</option>
+                        <option value="creative" {% if resume.template_style == 'creative' %}selected{% endif %}>Creative (Banner)</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Theme Color</label>
+                        <input type="color" name="theme_color" id="colorPicker" value="{{ resume.theme_color }}" class="form-input" style="height:40px; cursor:pointer;" oninput="changeColor(this.value)">
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:center; gap:10px; background:#222; padding:0 10px; border-radius:8px; border:1px solid #333;">
+                        <input type="checkbox" name="is_dark_mode" id="darkModeToggle" style="width:20px; height:20px;" {% if resume.is_dark_mode %}checked{% endif %}>
+                        <label for="darkModeToggle" style="margin:0; cursor:pointer;">Enable Dark Mode Theme</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Settings</button>
+            </form>
+
+            <hr style="border-color:#333; margin:20px 0;">
+            <p style="color:#a0a0a0; font-size:13px; margin-bottom:10px;">Finish building to view the final perfectly aligned resume with clickable links.</p>
+            <a href="{% url 'view_resume_pdf' resume.id %}" class="btn-primary" style="background:#10b981; text-align:center; text-decoration:none; display:block;">
+                Finish & View Resume <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="preview-panel">
+        <div id="resume-preview" class="template-{{ resume.template_style|default:'simple' }}">
+            <div class="res-sidebar" style="display:none;">
+                <div class="res-name name-target">{{ resume.full_name }}</div>
+                <div class="res-contact contact-target"></div> <div class="res-section-title">Skills</div>
+                <div class="res-skills skills-target"></div> </div>
+
+            <div class="res-main-wrapper">
+                <div class="res-header">
+                    <div class="res-name name-target">{{ resume.full_name }}</div>
+                    <div class="res-contact contact-target">
+                        {{ resume.email }} | {{ resume.phone }} <br> {{ resume.location }}
+                        {% if resume.linkedin_url %}<br>{{ resume.linkedin_url }}{% endif %}
+                    </div>
+                </div>
+
+                <div class="res-body">
+                    <div class="res-left-col">
+                        {% if resume.summary %}
+                        <div class="res-item">
+                            <div class="res-section-title">Profile</div>
+                            <div class="res-desc summary-target">{{ resume.summary }}</div>
+                        </div>
+                        {% endif %}
+
+                        {% if experiences %}
+                        <div class="res-section-title">Experience</div>
+                        {% for exp in experiences %}
+                        <div class="res-item">
+                            <div class="res-item-title">{{ exp.role }}</div>
+                            <div class="res-item-sub">{{ exp.company }} | {{ exp.start_date }}</div>
+                            <div class="res-desc">{{ exp.description }}</div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+
+                        {% if projects %}
+                        <div class="res-section-title">Projects</div>
+                        {% for proj in projects %}
+                        <div class="res-item">
+                            <div class="res-item-title">{{ proj.title }}</div>
+                            <div class="res-item-sub">{{ proj.technologies }}</div>
+                            <div class="res-desc">{{ proj.description }}</div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="res-right-col">
+                        {% if educations %}
+                        <div class="res-section-title">Education</div>
+                        {% for edu in educations %}
+                        <div class="res-item">
+                            <div class="res-item-title">{{ edu.degree }}</div>
+                            <div class="res-item-sub">{{ edu.institution }}</div>
+                            <div class="res-desc">{{ edu.passing_year }} | {{ edu.percentage_cgpa }}</div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+
+                        <div class="skills-section-normal">
+                            <div class="res-section-title">Skills</div>
+                            <div class="res-skills skills-target">
+                                {% for skill in skills %}<span class="res-skill-badge">{{ skill.name }}</span>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real-time Text Updates
+        function updatePreview(id, value) {
+            if(id === 'name') document.querySelectorAll('.name-target').forEach(el => el.innerText = value);
+            if(id === 'summary') document.querySelectorAll('.summary-target').forEach(el => el.innerText = value);
+            // Add more specific updates if needed
+        }
+
+        // Live Color Change
+        function changeColor(color) {
+            document.documentElement.style.setProperty('--res-theme', color);
+        }
+
+        // Live Template Switching Logic
+        function changeTemplate(template) {
+            const preview = document.getElementById('resume-preview');
+            preview.className = 'template-' + template;
+
+            // Logic to handle structure changes between layouts
+            const sidebar = document.querySelector('.res-sidebar');
+            const normalHeader = document.querySelector('.res-header');
+            const normalSkills = document.querySelector('.skills-section-normal');
+
+            if (template === 'professional') {
+                sidebar.style.display = 'block';
+                normalHeader.style.display = 'none';
+                normalSkills.style.display = 'none';
+                // Move Contact & Skills to Sidebar for display
+                document.querySelector('.res-sidebar .contact-target').innerHTML = `{{ resume.email }}<br>{{ resume.phone }}<br>{{ resume.location }}`;
+                document.querySelector('.res-sidebar .skills-target').innerHTML = `{% for skill in skills %}<div style='margin-bottom:5px;'>• {{ skill.name }}</div>{% endfor %}`;
+            } else {
+                sidebar.style.display = 'none';
+                normalHeader.style.display = (template === 'modern') ? 'flex' : 'block';
+                normalSkills.style.display = 'block';
+            }
+        }
+
+        // Initialize view correctly on load
+        window.onload = function() {
+            changeTemplate("{{ resume.template_style|default:'simple' }}");
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Feedback</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f3f4f6; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { text-align: center; }
+        .card-container { display: flex; gap: 30px; margin-top: 30px; }
+        .card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 250px; cursor: pointer; transition: 0.3s; text-decoration: none; color: #333; display: block; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .icon { font-size: 50px; color: #4f46e5; margin-bottom: 20px; }
+        h2 { margin: 0; font-size: 20px; }
+        .back-btn { margin-top: 30px; display: inline-block; color: #666; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Select Feedback Category</h1>
+        <p style="color: #666;">View feedback submitted by users or companies.</p>
+
+        <div class="card-container">
+            <a href="{% url 'admin_feedback_list' 'jobseeker' %}" class="card">
+                <i class="fas fa-user-graduate icon"></i>
+                <h2>Job Seeker Feedback</h2>
+            </a>
+
+            <a href="{% url 'admin_feedback_list' 'company' %}" class="card">
+                <i class="fas fa-building icon"></i>
+                <h2>Company Feedback</h2>
+            </a>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #181818;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #333;
+            --primary-color: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); display: flex; justify-content: center; padding: 40px 20px; }
+
+        .detail-container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* Header Fix */
+        .post-header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+        .company-info h2 { font-size: 20px; color: white; }
+        .company-info p { font-size: 13px; color: var(--text-muted); }
+
+        .post-title { font-size: 32px; font-weight: 800; margin-bottom: 25px; color: white; }
+
+        /* Media Handling */
+        .post-media { border-radius: 15px; overflow: hidden; background: #000; margin-bottom: 30px; }
+        .post-media img, .post-media video {
+            width: 100%;
+            max-height: 600px;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* CRITICAL TEXT FIX: Prevents Horizontal Overflow */
+        .post-content {
+            /* Default color if none set */
+            color: #ddd;
+            font-size: 17px;
+            line-height: 1.8;
+
+            /* Logic to force long "broken" words to wrap */
+            inline-size: 100%;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+
+            /* Ensures no horizontal scrolling */
+            overflow-x: hidden;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 25px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .back-btn:hover { color: white; transform: translateX(-5px); }
+    </style>
+</head>
+<body>
+
+    <div class="detail-container">
+        <a href="{% url 'social_page' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Social Hub
+        </a>
+
+        <div class="post-header">
+            {% if post.company.logo %}
+                <img src="{{ post.company.logo.url }}" class="avatar">
+            {% else %}
+                <div style="width:60px; height:60px; border-radius:50%; background:var(--primary-color); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:24px;">
+                    {{ post.company.name|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            <div class="company-info">
+                <h2>{{ post.company.name }}</h2>
+                <p>{{ post.created_at|date:"F d, Y H:i" }}</p>
+            </div>
+        </div>
+
+        {% if post.title %}
+            <h1 class="post-title">{{ post.title }}</h1>
+        {% endif %}
+
+        <div class="post-media">
+            {% if post.image %}
+                <img src="{{ post.image.url }}">
+            {% elif post.video %}
+                <video autoplay loop controls playsinline
+                       poster="{% if post.thumbnail %}{{ post.thumbnail.url }}{% endif %}">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                </video>
+            {% endif %}
+        </div>
+
+        <div class="post-content" style="color: {{ post.text_color|default:'#ddd' }};">
+            {{ post.content|linebreaks }}
+        </div>
+    </div>
+
+</body>
+</html>
